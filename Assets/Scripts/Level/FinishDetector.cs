@@ -1,22 +1,12 @@
 using UnityEngine;
 
-/// <summary>
-/// 终点检测器 - 检测玩家是否到达终点
-/// </summary>
+/// <summary>终点平台标记：到达即通知玩家模型，状态切换由 GameStateSystem 统一处理。</summary>
 public class FinishDetector : MonoBehaviour
 {
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player"))
-        {
-            var playerModel = GameArchitecture.Interface.GetModel<PlayerModel>();
-            if (playerModel != null)
-            {
-                playerModel.MarkFinished();
-            }
-            
-            var gameState = GameArchitecture.Interface.GetSystem<GameStateSystem>();
-            gameState?.ToGameWin();
-        }
+        if (!other.CompareTag("Player")) return;
+        var model = GameArchitecture.Interface.GetModel<PlayerModel>();
+        if (model != null) model.MarkFinished();
     }
 }

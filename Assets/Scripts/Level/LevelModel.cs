@@ -2,54 +2,177 @@ using UnityEngine;
 using System.Collections.Generic;
 using QFramework;
 
-/// <summary>读取 Resources/Level/LevelN.json 并生成平台。</summary>
+/// <summary>
+/// 关卡模型：优先加载 Assets/Resources/Level/LevelN 预制体（关卡由美术/策划提供），
+/// 预制体不存在时回退到 LevelN.json 数据生成平台。
+/// </summary>
 public class LevelModel : IModel
 {
     private IArchitecture architecture;
     private Transform runtimeRoot;
+    private GameObject levelInstance;
+
     public int LevelIndex { get; private set; } = 1;
     public bool IsPlaying { get; set; }
     public List<GameObject> Platforms { get; } = new List<GameObject>();
+
     public IArchitecture GetArchitecture() => architecture;
     public void SetArchitecture(IArchitecture value) => architecture = value;
     public bool Initialized { get; set; }
 
-    public void Init()
+    public void Init() { Initialized = true; }
+
+    public void Deinit()
     {
-        Initialized = true;
-        runtimeRoot = new GameObject("RuntimeLevel").transform;
-        LoadLevel(1);
+        ClearPlatforms();
+        if (runtimeRoot != null) Object.Destroy(runtimeRoot.gameObject);
+        Initialized = false;
     }
-    public void Deinit() { ClearPlatforms(); if (runtimeRoot != null) Object.Destroy(runtimeRoot.gameObject); Initialized = false; }
 
     public void LoadLevel(int index)
     {
         LevelIndex = Mathf.Max(1, index);
         ClearPlatforms();
-        var data = LevelLoader.LoadLevelData(LevelIndex);
-        runtimeRoot = runtimeRoot != null ? runtimeRoot : new GameObject("RuntimeLevel").transform;
+
+        if (runtimeRoot == null) runtimeRoot = new GameObject("RuntimeLevel").transform;
         runtimeRoot.name = $"RuntimeLevel_{LevelIndex}";
-        if (data == null || data.platforms == null || data.platforms.Count == 0)
+
+        Vector3 startPosition;
+        bool loaded = TryLoadPrefab(out startPosition) || TryLoadJsonData(out startPosition);
+
+        if (!loaded)
         {
-            Debug.LogError($"关卡 {LevelIndex} 没有有效平台数据。请在 Assets/Resources/Level/Level{LevelIndex}.json 配置关卡。");
+            Debug.LogError($"[LevelModel] 找不到关卡 Resources/Level/Level{LevelIndex}（预制体或 json）。");
             return;
         }
-        foreach (var platform in data.platforms)
-            Platforms.Add(PlatformCreator.CreatePlatform(platform, runtimeRoot));
-        var player = GameObject.FindGameObjectWithTag("Player");
-        if (player != null)
-        {
-            player.transform.position = data.playerStartPos;
-            var controller = player.GetComponent<CharacterController>();
-            if (controller != null) controller.enabled = false;
-            if (controller != null) controller.enabled = true;
-        }
+
+        PlacePlayer(startPosition);
         IsPlaying = false;
+        Debug.Log($"[LevelModel] 第 {LevelIndex} 关加载完成，平台 {Platforms.Count} 个，起点 {startPosition}。");
+    }
+
+    private bool TryLoadPrefab(out Vector3 startPosition)
+    {
+        startPosition = Vector3.zero;
+        var prefab = Resources.Load<GameObject>($"Level/Level{LevelIndex}");
+        if (prefab == null) return false;
+
+        levelInstance = Object.Instantiate(prefab, runtimeRoot);
+        levelInstance.name = $"Level{LevelIndex}";
+        levelInstance.transform.localPosition = Vector3.zero;
+
+        PreparePrefabPlatforms(levelInstance);
+        if (Platforms.Count == 0)
+        {
+            Debug.LogWarning($"[LevelModel] 关卡预制体 Level{LevelIndex} 中没有找到带碰撞体的平台。");
+            return false;
+        }
+
+        float minX = float.MaxValue;
+        float topY = float.MinValue;
+        float centerZ = 0f;
+        foreach (var platform in Platforms)
+        {
+            var bounds = platform.GetComponent<Renderer>() != null
+                ? platform.GetComponent<Renderer>().bounds
+                : new Bounds(platform.transform.position, Vector3.one);
+            if (bounds.min.x < minX) minX = bounds.min.x;
+            if (bounds.max.y > topY) { topY = bounds.max.y; centerZ = platform.transform.position.z; }
+        }
+
+        startPosition = new Vector3(minX + 1.5f, topY + 1.6f, centerZ);
+        return true;
+    }
+
+    /// <summary>给预制体中的平台补充 Tag、颜色组件与终点标记。</summary>
+    private void PreparePrefabPlatforms(GameObject root)
+    {
+        var colliders = root.GetComponentsInChildren<Collider>(true);
+        var candidates = new List<GameObject>();
+        foreach (var collider in colliders)
+        {
+            if (collider is CharacterController) continue;
+            if (!candidates.Contains(collider.gameObject)) candidates.Add(collider.gameObject);
+        }
+
+        // 按 X 坐标排序，保证颜色从左到右循环，路线可预期。
+        candidates.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+
+        GameObject finishCandidate = null;
+        float maxX = float.MinValue;
+
+        for (int i = 0; i < candidates.Count; i++)
+        {
+            var platform = candidates[i];
+            var color = (PlatformColor)(i % ColorData.AllColors.Length);
+
+            var matcher = platform.GetComponent<PlatformColorMatcher>();
+            if (matcher == null) matcher = platform.AddComponent<PlatformColorMatcher>();
+            matcher.PlatformColorType = color;
+
+            var renderer = platform.GetComponent<Renderer>();
+            if (renderer != null)
+            {
+                renderer.material.color = ColorData.AllColors[(int)color];
+                renderer.material.SetColor("_BaseColor", ColorData.AllColors[(int)color]);
+            }
+
+            platform.tag = "Platform";
+            Platforms.Add(platform);
+
+            if (platform.transform.position.x > maxX)
+            {
+                maxX = platform.transform.position.x;
+                finishCandidate = platform;
+            }
+        }
+
+        var named = candidates.Find(p => p.name.ToLowerInvariant().Contains("finish"));
+        var finish = named != null ? named : finishCandidate;
+        if (finish != null)
+        {
+            finish.tag = "Finish";
+            if (finish.GetComponent<FinishDetector>() == null) finish.AddComponent<FinishDetector>();
+        }
+    }
+
+    private bool TryLoadJsonData(out Vector3 startPosition)
+    {
+        startPosition = Vector3.zero;
+        var data = LevelLoader.LoadLevelData(LevelIndex);
+        if (data == null || data.platforms == null || data.platforms.Count == 0) return false;
+
+        foreach (var platformData in data.platforms)
+        {
+            Platforms.Add(PlatformCreator.CreatePlatform(platformData, runtimeRoot));
+        }
+
+        startPosition = data.playerStartPos;
+        return Platforms.Count > 0;
+    }
+
+    private void PlacePlayer(Vector3 position)
+    {
+        var playerObject = GameObject.FindGameObjectWithTag("Player");
+        if (playerObject == null) return;
+
+        var controller = playerObject.GetComponent<PlayerController>();
+        if (controller != null) controller.ResetForLevel(position);
+        else playerObject.transform.position = position;
     }
 
     private void ClearPlatforms()
     {
-        foreach (var platform in Platforms) if (platform != null) Object.Destroy(platform);
+        foreach (var platform in Platforms)
+        {
+            if (platform != null) Object.Destroy(platform);
+        }
         Platforms.Clear();
+
+        if (levelInstance != null)
+        {
+            Object.Destroy(levelInstance);
+            levelInstance = null;
+        }
     }
 }
