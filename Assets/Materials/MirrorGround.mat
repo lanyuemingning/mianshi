@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_Name: MirrorGround
+  m_Shader: {fileID: 4800000, guid: 4fb2ce172f024b0486ac9772c68cd712, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs: []
+    m_Ints: []
+    m_Floats: []
+    m_Colors:
+    - _BaseColor: {r: 0.04, g: 0.12, b: 0.16, a: 1}
+    - _ReflectionStrength: {r: 0.35, g: 0.35, b: 0.35, a: 0.35}
+    - _FresnelPower: {r: 2, g: 2, b: 2, a: 2}

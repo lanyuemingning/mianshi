@@ -1,0 +1,65 @@
+{
+  "levelName": "Level 1",
+  "levelIndex": 1,
+  "platforms": [
+    {
+      "position": {"x": -10, "y": 0, "z": 0},
+      "scale": {"x": 8, "y": 1, "z": 1},
+      "colorType": "Blue",
+      "isFinish": false,
+      "type": "Normal"
+    },
+    {
+      "position": {"x": 2, "y": 0, "z": 0},
+      "scale": {"x": 8, "y": 1, "z": 1},
+      "colorType": "Yellow",
+      "isFinish": false,
+      "type": "Normal"
+    },
+    {
+      "position": {"x": 16, "y": 1, "z": 0},
+      "scale": {"x": 6, "y": 1, "z": 1},
+      "colorType": "Red",
+      "isFinish": false,
+      "type": "Normal"
+    },
+    {
+      "position": {"x": 28, "y": 2, "z": 0},
+      "scale": {"x": 6, "y": 1, "z": 1},
+      "colorType": "Blue",
+      "isFinish": false,
+      "type": "Normal"
+    },
+    {
+      "position": {"x": 42, "y": 2, "z": 0},
+      "scale": {"x": 6, "y": 1, "z": 1},
+      "colorType": "Yellow",
+      "isFinish": false,
+      "type": "Normal"
+    },
+    {
+      "position": {"x": 56, "y": 3, "z": 0},
+      "scale": {"x": 8, "y": 1, "z": 1},
+      "colorType": "Red",
+      "isFinish": false,
+      "type": "Normal"
+    },
+    {
+      "position": {"x": 72, "y": 3, "z": 0},
+      "scale": {"x": 6, "y": 1, "z": 1},
+      "colorType": "Blue",
+      "isFinish": false,
+      "type": "Normal"
+    },
+    {
+      "position": {"x": 86, "y": 3, "z": 0},
+      "scale": {"x": 10, "y": 1, "z": 1},
+      "colorType": "Blue",
+      "isFinish": true,
+      "type": "Normal"
+    }
+  ],
+  "playerStartPos": {"x": -10, "y": 2, "z": 0},
+  "cameraStartPos": {"x": -10, "y": 3, "z": -8},
+  "backgroundColor": {"r": 0.027, "g": 0.082, "b": 0.125}
+}

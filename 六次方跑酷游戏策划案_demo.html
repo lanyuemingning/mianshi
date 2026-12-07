@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>六次方｜3D跑酷游戏策划案 Demo</title>
+<style>
+:root{--ink:#182536;--muted:#667386;--blue:#2563eb;--cyan:#08a6c7;--line:#dbe4ee;--soft:#f4f7fb;--green:#15956b;--orange:#e98927}
+*{box-sizing:border-box} body{margin:0;background:#eef3f8;color:var(--ink);font-family:"Microsoft YaHei",Arial,sans-serif;line-height:1.75}
+.shell{max-width:1180px;margin:auto;background:#fff;min-height:100vh;box-shadow:0 0 28px #23374d14}
+.hero{padding:58px 72px 48px;background:linear-gradient(135deg,#102b4c 0%,#155c83 55%,#14a6b6 100%);color:#fff;position:relative;overflow:hidden}
+.hero:after{content:"6";position:absolute;right:52px;top:-42px;font:bold 270px Georgia;color:#ffffff14;line-height:1}
+.eyebrow{font-size:13px;letter-spacing:2px;opacity:.8}.hero h1{font-size:42px;line-height:1.2;margin:12px 0 14px;letter-spacing:0}.hero p{margin:0;max-width:650px;color:#dcecf7}.meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.meta span{border:1px solid #ffffff55;border-radius:999px;padding:4px 12px;font-size:13px;background:#ffffff12}
+.nav{position:sticky;top:0;z-index:3;display:flex;gap:4px;overflow:auto;padding:10px 72px;background:#ffffffee;border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}.nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:13px;padding:6px 11px;border-radius:6px}.nav a:hover{color:var(--blue);background:#eef5ff}
+main{padding:34px 72px 64px}.intro{display:grid;grid-template-columns:1.4fr .8fr;gap:22px;margin-bottom:30px}.callout{background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--cyan);padding:18px 20px}.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{padding:15px;background:#f8fafc;border:1px solid var(--line);border-radius:6px}.stat b{display:block;font-size:24px;color:var(--blue);line-height:1.25}.stat small{color:var(--muted)}
+section{scroll-margin-top:62px;margin-top:36px}h2{font-size:22px;margin:0 0 15px;padding-bottom:8px;border-bottom:2px solid #dce9f6;color:#173e65}h3{font-size:16px;margin:22px 0 8px;color:#245c8d}p{margin:8px 0}.bullets{padding-left:22px;margin:8px 0}.bullets li{margin:5px 0}
+table{border-collapse:collapse;width:100%;margin:12px 0 20px;font-size:13.5px}th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}th{background:#eaf3fb;color:#183f63;font-weight:700}tr:nth-child(even) td{background:#fbfcfe}
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}.step{position:relative;padding:13px 10px;background:#f5f8fc;border:1px solid var(--line);border-radius:6px;text-align:center;font-size:13px}.step:not(:last-child):after{content:"→";position:absolute;right:-14px;top:18px;color:var(--cyan);font-size:18px;z-index:1}.step strong{display:block;color:var(--blue);font-size:12px;margin-bottom:3px}
+.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0}.check{padding:9px 12px;border:1px solid var(--line);background:#fbfdff;border-radius:5px;font-size:13px}.check:before{content:"□";color:var(--blue);font-size:18px;margin-right:8px;vertical-align:-1px}.tag{display:inline-block;padding:1px 8px;border-radius:99px;background:#e7f8f2;color:var(--green);font-size:12px;margin-left:4px}.footer{border-top:1px solid var(--line);padding:22px 72px;color:var(--muted);font-size:12px}
+@media(max-width:760px){.hero{padding:38px 24px}.hero h1{font-size:30px}.hero:after{right:-10px;font-size:180px}.nav{padding:8px 18px}main{padding:24px 18px 45px}.intro{grid-template-columns:1fr}.flow{grid-template-columns:1fr}.step:not(:last-child):after{content:"↓";right:50%;top:auto;bottom:-20px}.checklist{grid-template-columns:1fr}table{font-size:12px;display:block;overflow-x:auto;white-space:normal}.footer{padding:20px 18px}}
+@media print{body{background:#fff}.shell{box-shadow:none}.nav{display:none}.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}section{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header class="hero">
+  <div class="eyebrow">GAME DESIGN DOCUMENT · DEMO</div>
+  <h1>《六次方》3D 跑酷游戏策划案</h1>
+  <p>基于测试题要求与参考视频整理的功能及体验设计。核心体验：奔跑、跳跃、变色、匹配。</p>
+  <div class="meta"><span>Unity 3D</span><span>PC 单机</span><span>V1.0</span><span>UGUI / FairyGUI</span></div>
+</header>
+<nav class="nav"><a href="#overview">项目概述</a><a href="#play">核心玩法</a><a href="#levels">关卡设计</a><a href="#ui">UI/UX</a><a href="#tech">技术实现</a><a href="#schedule">排期验收</a></nav>
+<main>
+<section id="overview">
+<h2>一、项目概述</h2>
+<div class="intro"><div class="callout"><p>《六次方》是一款轻量级 3D 跑酷游戏。玩家操控角色沿由多个不连续长条组成的空中跑道自动前进，通过普通跳跃和长距离跳跃跨越缺口，并在落地前切换为与当前跑道一致的颜色。</p><p>角色掉入缺口、颜色不匹配或触发死亡条件时本局失败；安全抵达终点后进入下一关。</p></div><div class="stats"><div class="stat"><b>2</b><small>可循环关卡</small></div><div class="stat"><b>4+</b><small>每关平台数量</small></div><div class="stat"><b>4</b><small>核心操作</small></div><div class="stat"><b>1–2 min</b><small>建议单轮时长</small></div></div></div>
+</section>
+<section id="play"><h2>二、核心玩法</h2><div class="flow"><div class="step"><strong>01 进入</strong>显示关卡、计时器</div><div class="step"><strong>02 奔跑</strong>角色持续前进</div><div class="step"><strong>03 跨越</strong>选择普通跳或长跳</div><div class="step"><strong>04 匹配</strong>切换为目标颜色</div><div class="step"><strong>05 结算</strong>成功或失败反馈</div></div>
+<h3>操作方案</h3><table><thead><tr><th>操作</th><th>默认输入</th><th>行为</th><th>反馈</th></tr></thead><tbody><tr><td>移动/跑步</td><td>自动执行</td><td>角色持续向前跑</td><td>run 动画、脚步声</td></tr><tr><td>普通跳跃</td><td>Space / 鼠标左键</td><td>短距离起跳，适合小缺口</td><td>jump_start → jump_holding → 落地</td></tr><tr><td>长距离跳跃</td><td>按住 Space / 鼠标左键</td><td>蓄力或延长滞空，适合大缺口</td><td>蓄力提示、较长跳跃轨迹</td></tr><tr><td>变色</td><td>数字键 1/2/3 或右键循环</td><td>切换角色颜色</td><td>change_color 动画、颜色闪烁</td></tr><tr><td>暂停</td><td>Esc / UI 按钮</td><td>暂停时间和角色运动</td><td>继续 / 重开 / 返回</td></tr></tbody></table>
+</section>
+<section id="levels"><h2>三、关卡设计</h2><p>每关至少放置 4 个不连续长条。建议以 6～8 个平台形成完整路线，平台间距、颜色和跳跃需求逐步增加。</p><table><thead><tr><th>关卡</th><th>定位</th><th>平台与颜色</th><th>难度节奏</th><th>通关条件</th></tr></thead><tbody><tr><td>第一关：起跑线</td><td>教学关</td><td>6 个平台；以单色为主，设置 1 次变色</td><td>缺口较小，教学普通跳与变色</td><td>抵达终点且未掉落/误色</td></tr><tr><td>第二关：交替区</td><td>挑战关</td><td>8 个平台；至少 3 次颜色切换，含 1 个长缺口</td><td>普通跳与长跳交替</td><td>抵达终点且完成颜色匹配</td></tr><tr><td>循环模式</td><td>耐玩模式</td><td>通关后重新进入另一关</td><td>可逐轮提高速度</td><td>持续挑战最快时间</td></tr></tbody></table><h3>平台规则</h3><ul class="bullets"><li>平台为悬空长条，平台之间必须存在可见缝隙。</li><li>角色与平台颜色不一致时，接触平台即触发失败。</li><li>建议使用蓝、黄、红、绿等高对比色。</li><li>终点设置光柱、门框或明显标识，确保玩家能判断完成时机。</li></ul></section>
+<section id="ui"><h2>四、UI / UX 设计</h2><p>使用 UGUI 或 FairyGUI 实现，重点突出当前状态、剩余时间和下一步操作。</p><table><thead><tr><th>界面</th><th>内容</th><th>交互</th></tr></thead><tbody><tr><td>游戏 HUD</td><td>关卡编号、游戏时间、当前颜色、暂停按钮</td><td>暂停按钮打开暂停面板</td></tr><tr><td>暂停面板</td><td>继续游戏、重新开始、返回主菜单</td><td>暂停时停止游戏时间</td></tr><tr><td>失败面板</td><td>失败原因、用时、重新开始</td><td>显示掉落或颜色不匹配</td></tr><tr><td>通关面板</td><td>通关用时、最佳用时、下一关</td><td>第一关进入第二关，第二关返回第一关</td></tr><tr><td>主菜单</td><td>开始游戏、操作说明、退出</td><td>点击开始进入第一关</td></tr></tbody></table></section>
+<section id="tech"><h2>五、技术与视听表现</h2><h3>角色动画状态</h3><table><thead><tr><th>状态</th><th>触发条件</th><th>表现与切换</th></tr></thead><tbody><tr><td>Run</td><td>地面持续移动</td><td>默认状态；落地后返回 Run</td></tr><tr><td>Jump_Start</td><td>跳跃输入触发</td><td>播放起跳动作，施加向上速度</td></tr><tr><td>Jump_Holding</td><td>角色处于空中</td><td>保持空中姿态，接近落地时切换</td></tr><tr><td>Change_Color</td><td>变色输入触发</td><td>播放变色动作，更新角色材质颜色</td></tr><tr><td>Death</td><td>掉落或颜色错误</td><td>停止移动，进入失败面板</td></tr></tbody></table><h3>场景与声音</h3><ul class="bullets"><li>使用素材包 Skybox，形成开阔空间和明确远景层次。</li><li>底部使用 Shader 实现镜面/反射区域，可不加入景深。</li><li>加入跑步、起跳、落地、变色、失败和通关音效。</li><li>变色可加入环形光效，终点可加入光柱和粒子。</li></ul><h3>技术模块</h3><table><thead><tr><th>模块</th><th>实现建议</th><th>关键点</th></tr></thead><tbody><tr><td>角色控制</td><td>CharacterController 或 Rigidbody</td><td>自动前进、重力、跳跃、落地检测</td></tr><tr><td>颜色系统</td><td>PlayerColor 与 PlatformColor</td><td>落地时比较颜色并统一判定</td></tr><tr><td>关卡系统</td><td>LevelManager + 场景/预制体</td><td>通关加载另一关，支持重开</td></tr><tr><td>游戏状态</td><td>GameManager 状态机</td><td>Playing、Paused、Success、Failed</td></tr><tr><td>计时系统</td><td>Time.deltaTime 累加</td><td>暂停不计时，结算锁定成绩</td></tr></tbody></table></section>
+<section id="schedule"><h2>六、开发排期与验收</h2><table><thead><tr><th>阶段</th><th>工作内容</th><th>验收结果</th></tr></thead><tbody><tr><td>第 1 天</td><td>导入素材、搭建场景、角色自动跑动</td><td>角色稳定前进，镜头跟随正常</td></tr><tr><td>第 2 天</td><td>普通跳、长跳、落地和掉落判定</td><td>完成一组断裂平台路线</td></tr><tr><td>第 3 天</td><td>颜色切换和颜色匹配失败</td><td>不同颜色平台判定准确</td></tr><tr><td>第 4 天</td><td>两关、终点和关卡循环</td><td>第一关→第二关→第一关</td></tr><tr><td>第 5 天</td><td>UGUI、音乐、天空盒、镜面 Shader</td><td>暂停、计时、结算和视听完整</td></tr><tr><td>第 6 天</td><td>测试、调参、打包</td><td>连续运行无阻断性 bug</td></tr></tbody></table><h3>最终验收清单</h3><div class="checklist"><div class="check">每关至少 4 个不连续长条</div><div class="check">可普通跳、长跳、变色</div><div class="check">掉落和颜色错误可失败</div><div class="check">抵达终点可结束关卡</div><div class="check">两关可循环切换</div><div class="check">UI 支持暂停和计时</div><div class="check">四类指定动画均被使用</div><div class="check">音乐、天空盒、镜面效果完成</div><div class="check">暂停时计时和判定正确</div><div class="check">操作说明与实际一致</div></div></section>
+<section><h2>七、加分扩展</h2><ul class="bullets"><li>二段跳：空中再次输入可进行一次补跳。</li><li>连跳奖励：连续正确落地增加分数倍率或短暂提速。</li><li>动态难度：循环后提高跑速，增加平台间距或颜色切换频率。</li><li>最佳成绩：保存每关最快时间。</li><li>颜色辅助：增加图案标识，避免仅依赖颜色区分。</li></ul></section>
+</main>
+<footer class="footer">《六次方》3D 跑酷游戏策划案 Demo · 用于核对内容与结构 · 可使用浏览器打印功能导出 PDF</footer>
+</div>
+</body>
+</html>

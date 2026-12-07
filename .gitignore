@@ -1,0 +1,86 @@
+# Unity generated folders
+[Ll]ibrary/
+[Tt]emp/
+[Oo]bj/
+[Bb]uild/
+[Bb]uilds/
+[Ll]ogs/
+[Uu]ser[Ss]ettings/
+
+# Unity generated files
+*.pidb
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+*.opendb.meta
+*.VC.db.meta
+
+# Unity crash reports and profiler data
+sysinfo.txt
+MemoryCaptures/
+Recordings/
+
+# Asset import and local cache files
+/[Aa]ssets/[Aa]rt/[Ss]kybox/*.jpg.meta~
+*.orig
+*.bak
+*.tmp
+*.temp
+
+# IDE and editor files
+.vs/
+.vscode/
+.idea/
+*.suo
+*.user
+*.userprefs
+*.csproj
+*.unityproj
+*.sln
+*.sln.DotSettings.user
+*.booproj
+
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Build output and archives
+*.apk
+*.aab
+*.app
+*.exe
+*.dll
+*.zip
+*.unitypackage
+
+# Coverage and test output
+/[Cc]overage/
+/[Tt]est[Rr]esults/
+/[Tt]est[Rr]esults*/
+
+# Addressables and generated package data
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata/*
+/[Aa]ssets/[Aa]ddressable[Aa]ssets[Dd]ata.meta
+
+# Unity MCP local/server caches and environment files
+/Packages/com.coplaydev.unity-mcp/Server/.venv/
+/Packages/com.coplaydev.unity-mcp/Server/.pytest_cache/
+/Packages/com.coplaydev.unity-mcp/Server/**/__pycache__/
+/Packages/com.coplaydev.unity-mcp/.mcp/
+.env
+.env.*
+!.env.example
+
+# Local recovery and generated reports
+*-permission-recovery/
+acl-report-*.jsonl
+
+# Keep Unity package and project source of truth tracked:
+# Assets/, Packages/manifest.json, Packages/packages-lock.json,
+# ProjectSettings/, and *.meta files are intentionally not ignored.
