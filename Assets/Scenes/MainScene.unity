@@ -380,12 +380,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0821e50b9ddaadc40ad7c2bda3120f0e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  forwardSpeed: 6.2
-  jumpSpeed: 7.2
-  doubleJumpSpeed: 6.4
-  longJumpBonus: 1.8
-  longJumpHoldTime: 0.22
-  gravity: -24
+  forwardSpeed: 8.5
+  jumpSpeed: 8.6
+  doubleJumpSpeed: 8.2
+  longJumpSpeedMultiplier: 1.28
+  longJumpHoldTime: 0.12
+  gravity: -34
   deathHeight: -8
   groundProbeDistance: 1.4
   groundLayers:
@@ -403,7 +403,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 99b4c7efc1c744c1a1c84fd2db0a9f21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  bodyScale: 1
+  resourcePath: Player/player1
+  useProvidedModel: 1
+  fallbackToProcedural: 1
+  targetHeight: 1.8
+  facingYaw: 90
 --- !u!1 &9300
 GameObject:
   m_ObjectHideFlags: 0

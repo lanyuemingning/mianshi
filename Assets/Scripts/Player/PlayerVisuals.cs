@@ -1,228 +1,225 @@
 using UnityEngine;
-using QFramework;
 
 /// <summary>
-/// 角色外观与动画状态机。
-/// 原始 player1.FBX 的蒙皮绑定带错误缩放，任何导入方式都渲染成散块，
-/// 因此这里用基本体构建可读性稳定的跑者，并用程序化动画驱动：
-/// Run（跑步摆臂摆腿）/ JumpStart（起跳）/ JumpHold（滞空）/ Land（落地缓冲）。
+/// 角色外观：使用素材包 player1.FBX 及其内嵌 run / jump_start / jump_holding / change_color 动画。
+/// 模型会按目标身高自动缩放并对齐脚底，避免因 FBX 单位或绑定姿态导致大小、位置异常。
 /// </summary>
 public class PlayerVisuals : MonoBehaviour
 {
-    private enum VisualState { Run, JumpStart, JumpHold, Land }
+    [Header("Source")]
+    [SerializeField] private string resourcePath = "Player/player1";
+    [SerializeField] private bool useProvidedModel = true;
+    [SerializeField] private bool fallbackToProcedural = true;
 
-    [SerializeField] private float bodyScale = 1f;
+    [Header("Fitting")]
+    [SerializeField] private float targetHeight = 1.8f;
+    [SerializeField] private float facingYaw = 90f;
 
-    private Transform visualRoot;
-    private Transform torso;
-    private Transform head;
-    private Transform leftArm;
-    private Transform rightArm;
-    private Transform leftLeg;
-    private Transform rightLeg;
-
-    private VisualState state = VisualState.Run;
-    private float stateTimer;
-    private float runPhase;
-    private float landTimer;
-    private bool wasPlaying;
+    private Animation legacyAnimation;
+    private SkinnedMeshRenderer[] skinnedMeshes;
+    private Renderer[] renderers;
+    private AnimationClip runClip, jumpStartClip, jumpHoldClip, changeColorClip;
+    private bool wasGrounded = true;
     private int lastColor = -1;
-    private PlayerModel cachedModel;
-    private Material characterMaterial;
-    private Material limbMaterial;
-    private Material visorMaterial;
 
     private void Awake()
     {
-        BuildVisual();
-        EnterState(VisualState.Run);
+        if (useProvidedModel && TryBuildProvidedModel()) return;
+        if (fallbackToProcedural) BuildProceduralFallback();
+        else Debug.LogError("[PlayerVisuals] 角色 FBX 不可用，且已关闭程序化备份。");
     }
 
-    /// <summary>用基本体拼一个比例清晰的跑者：躯干、头、双臂、双腿。</summary>
-    private void BuildVisual()
+    private bool TryBuildProvidedModel()
     {
-        // 场景环境光很弱，角色改用 Unlit 材质；再用三档色阶区分躯干、四肢和面罩，
-        // 否则各部件颜色一样会糊成一团。
-        Shader shader = Shader.Find("Unlit/Color");
-        if (shader == null) shader = Shader.Find("Standard");
-        characterMaterial = new Material(shader) { name = "RuntimeCharacter", color = ColorData.Blue };
-        limbMaterial = new Material(shader) { name = "RuntimeCharacterLimb", color = ColorData.Blue * 0.72f };
-        visorMaterial = new Material(shader) { name = "RuntimeCharacterVisor", color = Color.white };
+        var prefab = Resources.Load<GameObject>(resourcePath);
+        if (prefab == null)
+        {
+            Debug.LogError($"[PlayerVisuals] 找不到 Resources/{resourcePath}.FBX，请确认素材已导入。");
+            return false;
+        }
 
-        visualRoot = new GameObject("CharacterVisual").transform;
-        visualRoot.SetParent(transform, false);
-        visualRoot.localPosition = Vector3.zero;
-        visualRoot.localRotation = Quaternion.identity;
-        visualRoot.localScale = Vector3.one * bodyScale;
+        var model = Instantiate(prefab, transform);
+        model.name = "ProvidedPlayerModel_player1";
+        model.transform.localRotation = Quaternion.Euler(0f, facingYaw, 0f);
+        model.transform.localScale = Vector3.one;
+        model.transform.localPosition = Vector3.zero;
 
-        // 朝向 +X：肩膀沿 Z 展开、身体前后厚度在 X，否则看起来像侧着身子。
-        torso = Box("Torso", visualRoot, new Vector3(0f, 1.05f, 0f), new Vector3(0.42f, 0.72f, 0.62f), characterMaterial);
-        head = Box("Head", visualRoot, new Vector3(0f, 1.62f, 0f), new Vector3(0.42f, 0.44f, 0.46f), characterMaterial);
+        renderers = model.GetComponentsInChildren<Renderer>(true);
+        if (renderers == null || renderers.Length == 0)
+        {
+            Debug.LogError("[PlayerVisuals] FBX 里没有可渲染的 Renderer。");
+            Destroy(model);
+            return false;
+        }
 
-        // 深色面罩贴在头的 +X 正面，正面一眼能认出朝向。
-        Box("Visor", head, new Vector3(0.23f, 0.02f, 0f), new Vector3(0.09f, 0.13f, 0.3f), visorMaterial);
+        skinnedMeshes = model.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+        foreach (var mesh in skinnedMeshes) mesh.updateWhenOffscreen = true;
 
-        leftArm = Box("ArmL", visualRoot, new Vector3(0f, 1.33f, 0.36f), new Vector3(0.17f, 0.5f, 0.17f), limbMaterial);
-        rightArm = Box("ArmR", visualRoot, new Vector3(0f, 1.33f, -0.36f), new Vector3(0.17f, 0.5f, 0.17f), limbMaterial);
+        FitModelToCharacter(model);
 
-        leftLeg = Box("LegL", visualRoot, new Vector3(0f, 0.42f, 0.15f), new Vector3(0.2f, 0.62f, 0.2f), limbMaterial);
-        rightLeg = Box("LegR", visualRoot, new Vector3(0f, 0.42f, -0.15f), new Vector3(0.2f, 0.62f, 0.2f), limbMaterial);
+        legacyAnimation = model.GetComponent<Animation>() ?? model.GetComponentInChildren<Animation>();
+        if (legacyAnimation != null)
+        {
+            legacyAnimation.playAutomatically = false;
+            legacyAnimation.cullingType = AnimationCullingType.AlwaysAnimate;
+            CollectLegacyClips();
+            AddAndPlayLegacy(runClip, 0f);
+        }
+
+        var animator = model.GetComponent<Animator>() ?? model.GetComponentInChildren<Animator>();
+        Debug.Log($"[PlayerVisuals] 已使用素材角色 {resourcePath}：Renderer={renderers.Length}，" +
+                  $"Legacy={(legacyAnimation != null)}，Animator={(animator != null)}，" +
+                  $"run={(runClip != null)}，jump_start={(jumpStartClip != null)}，jump_holding={(jumpHoldClip != null)}，change_color={(changeColorClip != null)}");
+        return true;
     }
 
-    private Transform Box(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material)
+    /// <summary>按实际蒙皮包围盒缩放并对齐，脚底落在角色根节点，身高等于 targetHeight。</summary>
+    private void FitModelToCharacter(GameObject model)
     {
-        GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        go.name = name;
-        Object.Destroy(go.GetComponent<Collider>());
-        go.transform.SetParent(parent, false);
-        go.transform.localPosition = localPosition;
-        go.transform.localScale = size;
-        var renderer = go.GetComponent<Renderer>();
-        if (renderer != null && material != null) renderer.sharedMaterial = material;
-        return go.transform;
+        Bounds bounds = MeasureBounds(model);
+        if (bounds.size.y <= 0.0001f)
+        {
+            Debug.LogWarning("[PlayerVisuals] 测量到的模型高度为 0，保持原始缩放。");
+            return;
+        }
+
+        float scale = targetHeight / bounds.size.y;
+        model.transform.localScale = Vector3.one * scale;
+        model.transform.localPosition = new Vector3(-bounds.center.x * scale, -bounds.min.y * scale, -bounds.center.z * scale);
+
+        Debug.Log($"[PlayerVisuals] 模型适配：原始高 {bounds.size.y:F2}，缩放 {scale:F3}，脚底偏移 {(-bounds.min.y * scale):F2}");
+    }
+
+    private Bounds MeasureBounds(GameObject model)
+    {
+        bool has = false;
+        Bounds result = new Bounds();
+
+        foreach (var smr in skinnedMeshes != null ? skinnedMeshes : new SkinnedMeshRenderer[0])
+        {
+            var mesh = new Mesh();
+            smr.BakeMesh(mesh);
+            var b = TransformBounds(mesh.bounds, smr.transform);
+            Destroy(mesh);
+            if (!has) { result = b; has = true; } else result.Encapsulate(b);
+        }
+
+        foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
+        {
+            if (filter.sharedMesh == null) continue;
+            var b = TransformBounds(filter.sharedMesh.bounds, filter.transform);
+            if (!has) { result = b; has = true; } else result.Encapsulate(b);
+        }
+
+        if (!has) result = new Bounds(model.transform.position, Vector3.one);
+        return result;
+    }
+
+    /// <summary>把局部包围盒转换到角色根节点空间（含旋转），得到轴对齐包围盒。</summary>
+    private Bounds TransformBounds(Bounds local, Transform source)
+    {
+        var result = new Bounds();
+        bool first = true;
+        Vector3 center = local.center;
+        Vector3 extents = local.extents;
+
+        for (int i = 0; i < 8; i++)
+        {
+            var corner = center + new Vector3(
+                ((i & 1) == 0 ? -1f : 1f) * extents.x,
+                ((i & 2) == 0 ? -1f : 1f) * extents.y,
+                ((i & 4) == 0 ? -1f : 1f) * extents.z);
+            var world = source.TransformPoint(corner);
+            var point = transform.InverseTransformPoint(world);
+            if (first) { result = new Bounds(point, Vector3.zero); first = false; }
+            else result.Encapsulate(point);
+        }
+
+        return result;
+    }
+
+    private void CollectLegacyClips()
+    {
+        // 只从 FBX 这一个资源里取子资源，避免把同目录下 AnimatorController 的剪辑也拉进来报错。
+        foreach (var clip in Resources.LoadAll<AnimationClip>(resourcePath))
+        {
+            if (clip == null || !clip.legacy) continue;
+            switch (clip.name.ToLowerInvariant())
+            {
+                case "run": runClip = clip; break;
+                case "jump_start": jumpStartClip = clip; break;
+                case "jump_holding": jumpHoldClip = clip; break;
+                case "change_color": changeColorClip = clip; break;
+            }
+        }
     }
 
     private void Update()
     {
-        if (visualRoot == null) return;
+        var architecture = GameArchitecture.Interface;
+        if (architecture == null || renderers == null) return;
 
-        IArchitecture architecture = GameArchitecture.Interface;
-        if (architecture == null) return;
+        var player = architecture.GetModel<PlayerModel>();
+        if (player == null) return;
+        ApplyColor(player);
 
-        GameStateSystem.GameState gameState = architecture.GetSystem<GameStateSystem>().CurrentState;
-        bool frozen = gameState == GameStateSystem.GameState.Paused
-                      || gameState == GameStateSystem.GameState.GameOver
-                      || gameState == GameStateSystem.GameState.GameWin;
+        if (architecture.GetSystem<GameStateSystem>().CurrentState != GameStateSystem.GameState.Playing) return;
+        if (legacyAnimation == null) { wasGrounded = player.IsGrounded; return; }
 
-        cachedModel ??= architecture.GetModel<PlayerModel>();
-        if (cachedModel != null) ApplyColor(cachedModel);
-
-        if (frozen)
+        if (!player.IsGrounded)
         {
-            Animate(0f);
-            return;
+            var clip = wasGrounded && jumpStartClip != null ? jumpStartClip : jumpHoldClip;
+            if (clip != null && !legacyAnimation.IsPlaying(clip.name)) AddAndPlayLegacy(clip, 0.05f);
+        }
+        else if (!wasGrounded && runClip != null)
+        {
+            AddAndPlayLegacy(runClip, 0.08f);
         }
 
-        if (gameState == GameStateSystem.GameState.Menu)
-        {
-            if (state != VisualState.Run) EnterState(VisualState.Run);
-            wasPlaying = false;
-            Animate(Time.deltaTime * 0.6f);
-            return;
-        }
-
-        if (!wasPlaying)
-        {
-            wasPlaying = true;
-            EnterState(VisualState.Run);
-        }
-
-        bool grounded = cachedModel == null || cachedModel.IsGrounded;
-        stateTimer += Time.deltaTime;
-
-        switch (state)
-        {
-            case VisualState.Run:
-                if (!grounded) EnterState(VisualState.JumpStart);
-                break;
-
-            case VisualState.JumpStart:
-                if (grounded) EnterState(VisualState.Land);
-                else if (stateTimer > 0.16f) EnterState(VisualState.JumpHold);
-                break;
-
-            case VisualState.JumpHold:
-                if (grounded) EnterState(VisualState.Land);
-                break;
-
-            case VisualState.Land:
-                landTimer += Time.deltaTime;
-                if (landTimer > 0.16f) EnterState(grounded ? VisualState.Run : VisualState.JumpHold);
-                break;
-        }
-
-        Animate(Time.deltaTime);
+        wasGrounded = player.IsGrounded;
     }
 
-    private void EnterState(VisualState next)
+    private void AddAndPlayLegacy(AnimationClip clip, float fade)
     {
-        state = next;
-        stateTimer = 0f;
-        if (next == VisualState.Land) landTimer = 0f;
+        if (legacyAnimation == null || clip == null || !clip.legacy) return;
+        if (legacyAnimation.GetClip(clip.name) == null) legacyAnimation.AddClip(clip, clip.name);
+        if (fade <= 0f) legacyAnimation.Play(clip.name);
+        else legacyAnimation.CrossFade(clip.name, fade);
     }
 
-    /// <summary>程序化动画：跑步摆腿摆臂、起跳蹬腿、滞空收腿、落地缓冲。</summary>
-    private void Animate(float deltaTime)
+    private void ApplyColor(PlayerModel player)
     {
-        float swing = 0f;
-        float armSwing = 0f;
-        float legBend = 0f;
-        float bodyTilt = 0f;
-        float bodyDrop = 0f;
+        if (lastColor == player.ColorIndex || skinnedMeshes == null) return;
+        lastColor = player.ColorIndex;
 
-        switch (state)
+        var tint = Color.Lerp(player.Color, Color.white, 0.2f);
+        foreach (var renderer in renderers)
         {
-            case VisualState.Run:
-                runPhase += deltaTime * 11f;
-                float s = Mathf.Sin(runPhase);
-                swing = s * 34f;
-                armSwing = -s * 30f;
-                legBend = Mathf.Abs(Mathf.Cos(runPhase)) * 8f;
-                bodyTilt = 6f;
-                bodyDrop = Mathf.Abs(s) * 0.045f;
-                break;
-
-            case VisualState.JumpStart:
-                swing = -18f;
-                armSwing = -55f;
-                legBend = 26f;
-                bodyTilt = -6f;
-                break;
-
-            case VisualState.JumpHold:
-                swing = 12f;
-                armSwing = -38f;
-                legBend = 34f;
-                bodyTilt = 4f;
-                break;
-
-            case VisualState.Land:
-                float t = Mathf.Clamp01(landTimer / 0.16f);
-                swing = Mathf.Lerp(-14f, 0f, t);
-                armSwing = Mathf.Lerp(20f, 0f, t);
-                legBend = Mathf.Lerp(30f, 0f, t);
-                bodyDrop = (1f - t) * 0.16f;
-                break;
+            if (renderer == null || renderer.sharedMaterial == null) continue;
+            var material = renderer.material;
+            if (material.HasProperty("_Color")) material.SetColor("_Color", tint);
+            if (material.HasProperty("_BaseColor")) material.SetColor("_BaseColor", tint);
         }
-
-        // 角色朝 +X 前进，前后摆动是绕 Z 轴；绕 X 会变成左右摇摆。
-        if (leftLeg != null) leftLeg.localRotation = Quaternion.Euler(0f, 0f, swing + legBend);
-        if (rightLeg != null) rightLeg.localRotation = Quaternion.Euler(0f, 0f, -swing + legBend);
-        if (leftArm != null) leftArm.localRotation = Quaternion.Euler(0f, 0f, armSwing);
-        if (rightArm != null) rightArm.localRotation = Quaternion.Euler(0f, 0f, -armSwing);
-
-        if (visualRoot != null)
-        {
-            visualRoot.localPosition = new Vector3(0f, -bodyDrop, 0f);
-            visualRoot.localRotation = Quaternion.Euler(0f, 0f, 0f);
-        }
-        if (torso != null) torso.localRotation = Quaternion.Euler(0f, 0f, -bodyTilt);
-        if (head != null) head.localRotation = Quaternion.Euler(0f, 0f, -bodyTilt * 0.5f);
     }
 
-    private void ApplyColor(PlayerModel model)
+    private void BuildProceduralFallback()
     {
-        if (lastColor == model.ColorIndex || characterMaterial == null) return;
-        lastColor = model.ColorIndex;
-        Color tint = Color.Lerp(model.Color, Color.white, 0.2f);
-        characterMaterial.color = tint;
-        characterMaterial.SetColor("_Color", tint);
-        if (limbMaterial != null)
-        {
-            Color limb = tint * 0.72f;
-            limb.a = 1f;
-            limbMaterial.color = limb;
-            limbMaterial.SetColor("_Color", limb);
-        }
+        Debug.LogWarning("[PlayerVisuals] 使用程序化备份角色；请检查 Assets/Resources/Player/player1.FBX 是否导入成功。");
+        var mat = new Material(Shader.Find("Unlit/Color") ?? Shader.Find("Standard")) { color = ColorData.Blue };
+        var root = new GameObject("ProceduralFallbackCharacter").transform;
+        root.SetParent(transform, false);
+        root.localPosition = Vector3.zero;
+
+        var body = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        body.name = "FallbackBody";
+        body.transform.SetParent(root, false);
+        body.transform.localScale = new Vector3(0.55f, 0.9f, 0.55f);
+        body.transform.localPosition = new Vector3(0f, 0.9f, 0f);
+        var collider = body.GetComponent<Collider>();
+        if (collider != null) Destroy(collider);
+        body.GetComponent<Renderer>().sharedMaterial = mat;
+
+        renderers = new[] { body.GetComponent<Renderer>() };
+        skinnedMeshes = new SkinnedMeshRenderer[0];
     }
 }

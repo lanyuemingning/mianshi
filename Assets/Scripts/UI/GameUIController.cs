@@ -297,6 +297,12 @@ public class GameUIController : MonoBehaviour
 
     private void NextLevel()
     {
+        AdvanceToNextLevel();
+    }
+
+    /// <summary>进入下一关；第 3 关之后回到第 1 关，形成循环。</summary>
+    public void AdvanceToNextLevel()
+    {
         int nextLevel = levels.LevelIndex + 1;
         if (nextLevel <= 3)
         {
@@ -305,9 +311,10 @@ public class GameUIController : MonoBehaviour
         }
         else
         {
+            pendingLevel = 1;
+            StartGame();
             resultText.text = "全关卡通关！";
-            resultHint.text = "恭喜完成所有关卡！";
-            ShowResult(true);
+            resultHint.text = "已回到第 1 关继续挑战";
         }
     }
 

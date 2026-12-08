@@ -38,7 +38,8 @@ public class LevelModel : IModel
         runtimeRoot.name = $"RuntimeLevel_{LevelIndex}";
 
         Vector3 startPosition;
-        // 预制体是关卡的最终内容，JSON 仅作为缺少预制体时的兜底配置。
+        // 运行时以“烘焙好的预制体”为准；JSON 只在预制体缺失时兜底。
+        // 关卡流程：改 Resources/Level/LevelN.json → 菜单「六次方/关卡/烘焙 JSON 到预制体」→ 预制体生效。
         bool loaded = TryLoadPrefab(out startPosition) || TryLoadJsonData(out startPosition);
 
         if (!loaded)
@@ -69,19 +70,15 @@ public class LevelModel : IModel
             return false;
         }
 
-        float minX = float.MaxValue;
-        float topY = float.MinValue;
-        float centerZ = 0f;
-        foreach (var platform in Platforms)
+        var startCollider = Platforms[0].GetComponent<Collider>();
+        if (startCollider == null) startCollider = Platforms[0].GetComponentInChildren<Collider>();
+        if (startCollider == null) startPosition = Platforms[0].transform.position + new Vector3(0f, 1.2f, 0f);
+        else
         {
-            var bounds = platform.GetComponent<Renderer>() != null
-                ? platform.GetComponent<Renderer>().bounds
-                : new Bounds(platform.transform.position, Vector3.one);
-            if (bounds.min.x < minX) minX = bounds.min.x;
-            if (bounds.max.y > topY) { topY = bounds.max.y; centerZ = platform.transform.position.z; }
+            var startBounds = startCollider.bounds;
+            startPosition = new Vector3(startBounds.min.x + Mathf.Min(1.5f, startBounds.extents.x),
+                startBounds.max.y + 0.05f, startBounds.center.z);
         }
-
-        startPosition = new Vector3(minX + 1.5f, topY + 1.6f, centerZ);
         return true;
     }
 

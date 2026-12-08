@@ -8,15 +8,21 @@ Material:
   m_Shader: {fileID: 4800000, guid: 4fb2ce172f024b0486ac9772c68cd712, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_CustomRenderQueue: -1
-  stringTagMap: {}
+  m_CustomRenderQueue: 3000
+  stringTagMap:
+    RenderType: Transparent
   disabledShaderPasses: []
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs: []
     m_Ints: []
-    m_Floats: []
+    m_Floats:
+    - _ReflectionStrength: 0.86
+    - _FresnelPower: 2.1
+    - _WaveStrength: 0.014
+    - _WaveSpeed: 0.32
+    - _Gloss: 0.8
+    - _Opacity: 0.94
     m_Colors:
-    - _BaseColor: {r: 0.04, g: 0.12, b: 0.16, a: 1}
-    - _ReflectionStrength: {r: 0.18, g: 0.18, b: 0.18, a: 0.18}
-    - _FresnelPower: {r: 2, g: 2, b: 2, a: 2}
+    - _BaseColor: {r: 0.018, g: 0.095, b: 0.14, a: 1}
+    - _ReflectionTint: {r: 0.55, g: 0.9, b: 1, a: 1}

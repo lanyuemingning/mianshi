@@ -7,12 +7,14 @@ using QFramework;
 public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
-    [SerializeField] private float forwardSpeed = 7f;
-    [SerializeField] private float jumpSpeed = 7.2f;
-    [SerializeField] private float doubleJumpSpeed = 6.4f;
-    [SerializeField] private float longJumpBonus = 1.8f;
-    [SerializeField] private float longJumpHoldTime = 0.22f;
-    [SerializeField] private float gravity = -24f;
+    // 手感目标：普通跳约 1.1 米高、4.3 米远；长按加力到约 5.4 米；二段跳用于救场和远缺口。
+    // 重力偏大是为了让起落干脆，避免“飘”起来没有跑酷感。
+    [SerializeField] private float forwardSpeed = 8.5f;
+    [SerializeField] private float jumpSpeed = 8.6f;
+    [SerializeField] private float doubleJumpSpeed = 8.2f;
+    [SerializeField] private float longJumpSpeedMultiplier = 1.28f;
+    [SerializeField] private float longJumpHoldTime = 0.12f;
+    [SerializeField] private float gravity = -34f;
     [SerializeField] private float deathHeight = -8f;
 
     [Header("Ground Check")]
@@ -24,13 +26,24 @@ public class PlayerController : MonoBehaviour
     private float holdTimer;
     private bool longJumpBoosted;
     private int jumpsUsed;
-    private int appliedColor = -1;
-    private MaterialPropertyBlock colorBlock;
+    private bool externalJumpRequested;
+    private bool externalJumpHold;
+    private float airSpeedMultiplier = 1f;
+    private bool wasGrounded = true;
+
+    /// <summary>供自动测试用：请求一次跳跃，等效于按下跳跃键。</summary>
+    public void RequestJump(bool hold = false)
+    {
+        externalJumpRequested = true;
+        externalJumpHold = hold;
+    }
+
+    public float CurrentSpeed => forwardSpeed;
+    public float Gravity => gravity;
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
-        colorBlock = new MaterialPropertyBlock();
     }
 
     private void Update()
@@ -47,75 +60,82 @@ public class PlayerController : MonoBehaviour
         {
             if (velocity.y < 0f) velocity.y = -2f;
             jumpsUsed = 0;
+            airSpeedMultiplier = 1f;
         }
 
-        if (input.ConsumeJump() && (grounded || jumpsUsed < 2))
+        bool jumpPressed = input.ConsumeJump() || externalJumpRequested;
+        bool jumpHeld = input.IsJumpHeld() || externalJumpHold;
+        externalJumpRequested = false;
+        if (!jumpHeld) externalJumpHold = false;
+
+        if (jumpPressed)
         {
-            bool isSecondJump = !grounded;
-            velocity.y = isSecondJump ? doubleJumpSpeed : jumpSpeed;
-            jumpsUsed = isSecondJump ? 2 : 1;
-            holdTimer = 0f;
-            longJumpBoosted = false;
+            if (grounded)
+            {
+                velocity.y = jumpSpeed;
+                jumpsUsed = 1;
+                holdTimer = 0f;
+                longJumpBoosted = false;
+            }
+            else if (jumpsUsed < 2)
+            {
+                // 空中再按一次是二段跳：不叠加当前上升速度，保证力度可预期。
+                velocity.y = doubleJumpSpeed;
+                jumpsUsed = 2;
+                longJumpBoosted = true;
+            }
         }
 
-        if (input.IsJumpHeld() && !longJumpBoosted && velocity.y > 0f)
+        if (jumpHeld && !longJumpBoosted && velocity.y > 0f)
         {
             holdTimer += Time.deltaTime;
             if (holdTimer >= longJumpHoldTime)
             {
-                velocity.y += longJumpBonus;
+                // 长跳只加水平速度，几乎不加高度：跳得更远，但不会“飘”在空中。
                 longJumpBoosted = true;
+                airSpeedMultiplier = longJumpSpeedMultiplier;
             }
         }
-        else if (!input.IsJumpHeld())
+        else if (!jumpHeld)
         {
             holdTimer = 0f;
         }
 
         velocity.y += gravity * Time.deltaTime;
-        controller.Move((Vector3.right * forwardSpeed + Vector3.up * velocity.y) * Time.deltaTime);
+        float horizontalSpeed = forwardSpeed * airSpeedMultiplier;
+        controller.Move((Vector3.right * horizontalSpeed + Vector3.up * velocity.y) * Time.deltaTime);
 
         model.Position = transform.position;
         model.Velocity = velocity;
         model.IsGrounded = controller.isGrounded;
         model.IsJumping = !controller.isGrounded;
 
-        CheckGround(model);
-        ApplyColor(model);
+        // 颜色只在“落地那一刻”判定：站在跑道上换色不会立刻判死，空中换色才是正确玩法。
+        bool justLanded = controller.isGrounded && !wasGrounded;
+        wasGrounded = controller.isGrounded;
+        CheckGround(model, justLanded);
 
         if (transform.position.y < deathHeight) model.TakeDamage("角色掉入平台间隙");
     }
 
-    private void CheckGround(PlayerModel model)
+    private void CheckGround(PlayerModel model, bool justLanded)
     {
         if (!controller.isGrounded) return;
         Ray ray = new Ray(transform.position + Vector3.up * 0.2f, Vector3.down);
         if (!Physics.Raycast(ray, out RaycastHit hit, groundProbeDistance, groundLayers, QueryTriggerInteraction.Ignore)) return;
 
-        var matcher = hit.collider.GetComponentInParent<PlatformColorMatcher>();
-        if (matcher != null && matcher.PlatformColorType.HasValue
-            && matcher.PlatformColorType.Value != (PlatformColor)model.ColorIndex)
+        if (justLanded)
         {
-            model.TakeDamage("角色颜色与跑道颜色不一致");
-            return;
+            var matcher = hit.collider.GetComponentInParent<PlatformColorMatcher>();
+            if (matcher != null && matcher.PlatformColorType.HasValue
+                && matcher.PlatformColorType.Value != (PlatformColor)model.ColorIndex)
+            {
+                model.TakeDamage("角色颜色与跑道颜色不一致");
+                return;
+            }
         }
 
         if (hit.collider.CompareTag("Finish")) model.MarkFinished();
-    }
-
-    private void ApplyColor(PlayerModel model)
-    {
-        if (colorBlock == null || appliedColor == model.ColorIndex) return;
-        appliedColor = model.ColorIndex;
-        // 提亮一些，避免角色蓝色贴在深蓝跑道上时糊成一团。
-        Color tint = Color.Lerp(model.Color, Color.white, 0.35f);
-        foreach (var renderer in GetComponentsInChildren<Renderer>(true))
-        {
-            renderer.GetPropertyBlock(colorBlock);
-            colorBlock.SetColor("_Color", tint);
-            colorBlock.SetColor("_BaseColor", tint);
-            renderer.SetPropertyBlock(colorBlock);
-        }
     }
 
     /// <summary>关卡开始时重置物理状态并放置到起点。</summary>
@@ -124,8 +144,8 @@ public class PlayerController : MonoBehaviour
         velocity = Vector3.zero;
         holdTimer = 0f;
         longJumpBoosted = false;
+        airSpeedMultiplier = 1f;
         jumpsUsed = 0;
-        appliedColor = -1;
         if (controller == null) controller = GetComponent<CharacterController>();
         if (controller == null) return;
         controller.enabled = false;

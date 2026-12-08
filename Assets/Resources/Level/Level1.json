@@ -1,20 +1,18 @@
 {
-  "levelName": "Level 1 - 跳跃基础",
+  "levelName": "Level 1 - 起跑线",
   "levelIndex": 1,
   "platforms": [
     { "position": {"x": -10, "y": 0, "z": 0}, "scale": {"x": 12, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 3.5, "y": 0, "z": 0}, "scale": {"x": 7, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 14, "y": 0.2, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 24.5, "y": 0.4, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 34.5, "y": 0.6, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 44.5, "y": 0.8, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 54.5, "y": 1.0, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 64, "y": 1.2, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 73.5, "y": 1.4, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 86, "y": 1.6, "z": 0}, "scale": {"x": 12, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": true, "type": "Normal" }
+    { "position": {"x": 2.2, "y": 0.1, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 11.2, "y": 0.2, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 21.6, "y": 0.3, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 31.0, "y": 0.4, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 41.5, "y": 0.5, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 51.0, "y": 0.6, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 63.6, "y": 0.7, "z": 0}, "scale": {"x": 12, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": true, "type": "Normal" }
   ],
-  "playerStartPos": {"x": -14.5, "y": 2.6, "z": 0},
-  "cameraStartPos": {"x": -22, "y": 6, "z": -6},
+  "playerStartPos": {"x": -14, "y": 0.55, "z": 0},
+  "cameraStartPos": {"x": -20, "y": 4.5, "z": -7},
   "backgroundColor": {"r": 0.027, "g": 0.082, "b": 0.125},
-  "tutorialText": "按 Space 跳跃，长按跳更远"
+  "tutorialText": "空格起跳；按住空格跳得更远；1/2/3 切换蓝黄红"
 }

@@ -1,20 +1,19 @@
 {
-  "levelName": "Level 2 - 双跳挑战",
+  "levelName": "Level 2 - 交错跑道",
   "levelIndex": 2,
   "platforms": [
     { "position": {"x": -8, "y": 0, "z": 0}, "scale": {"x": 10, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 3, "y": 0.2, "z": 0}, "scale": {"x": 7, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 12.5, "y": 0.4, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 22.5, "y": 0.7, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 32.5, "y": 1.0, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 42.5, "y": 1.3, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 52.5, "y": 1.6, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 62.5, "y": 1.9, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 72.5, "y": 2.2, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 84, "y": 2.5, "z": 0}, "scale": {"x": 12, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": true, "type": "Normal" }
+    { "position": {"x": 2.4, "y": 0.1, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 12.2, "y": 0.2, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 22.7, "y": 0.3, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 32.1, "y": 0.4, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 42.7, "y": 0.5, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 52.2, "y": 0.6, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 62.6, "y": 0.7, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 75.2, "y": 0.8, "z": 0}, "scale": {"x": 12, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": true, "type": "Normal" }
   ],
-  "playerStartPos": {"x": -12.5, "y": 2.6, "z": 0},
-  "cameraStartPos": {"x": -20, "y": 6, "z": -6},
+  "playerStartPos": {"x": -11, "y": 0.55, "z": 0},
+  "cameraStartPos": {"x": -18, "y": 4.8, "z": -7},
   "backgroundColor": {"r": 0.031, "g": 0.086, "b": 0.122},
-  "tutorialText": "空中再按 Space 二段跳，跳得更远"
+  "tutorialText": "长缺口要长按空格；掉下去或颜色不符都会失败"
 }

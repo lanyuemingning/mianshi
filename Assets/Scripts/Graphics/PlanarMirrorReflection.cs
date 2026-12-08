@@ -3,8 +3,10 @@ using UnityEngine;
 [RequireComponent(typeof(Renderer))]
 public class PlanarMirrorReflection : MonoBehaviour
 {
-    [SerializeField] private int textureSize = 512;
-    [SerializeField] private float clipPlaneOffset = 0.05f;
+    [SerializeField] private int textureSize = 1024;
+    [SerializeField] private float clipPlaneOffset = 0.08f;
+    [SerializeField] private float reflectionDistance = 120f;
+    [SerializeField] private bool reflectSkybox = true;
 
     private Camera reflectionCamera;
     private RenderTexture reflectionTexture;
@@ -37,13 +39,20 @@ public class PlanarMirrorReflection : MonoBehaviour
         CalculateReflectionMatrix(ref reflection, new Vector4(normal.x, normal.y, normal.z, -Vector3.Dot(normal, plane) - clipPlaneOffset));
 
         var oldPosition = sourceCamera.transform.position;
+        var sourceForward = sourceCamera.transform.forward;
+        var sourceUp = sourceCamera.transform.up;
+        if (sourceForward.sqrMagnitude < 0.0001f || sourceUp.sqrMagnitude < 0.0001f) return;
         reflectionCamera.CopyFrom(sourceCamera);
         reflectionCamera.targetTexture = reflectionTexture;
         reflectionCamera.cullingMask = sourceCamera.cullingMask & ~(1 << gameObject.layer);
+        reflectionCamera.farClipPlane = Mathf.Min(sourceCamera.farClipPlane, reflectionDistance);
+        reflectionCamera.clearFlags = reflectSkybox ? CameraClearFlags.Skybox : CameraClearFlags.SolidColor;
+        reflectionCamera.enabled = false;
         reflectionCamera.transform.position = reflection.MultiplyPoint(oldPosition);
-        var reflectedForward = reflection.MultiplyVector(sourceCamera.transform.forward);
-        var reflectedUp = reflection.MultiplyVector(sourceCamera.transform.up);
-        reflectionCamera.transform.rotation = Quaternion.LookRotation(reflectedForward, reflectedUp);
+        var reflectedForward = reflection.MultiplyVector(sourceForward);
+        var reflectedUp = reflection.MultiplyVector(sourceUp);
+        if (reflectedForward.sqrMagnitude < 0.0001f || reflectedUp.sqrMagnitude < 0.0001f) return;
+        reflectionCamera.transform.rotation = Quaternion.LookRotation(reflectedForward.normalized, reflectedUp.normalized);
         reflectionCamera.worldToCameraMatrix = sourceCamera.worldToCameraMatrix * reflection;
         reflectionCamera.projectionMatrix = sourceCamera.projectionMatrix;
         var previousInvertCulling = GL.invertCulling;
