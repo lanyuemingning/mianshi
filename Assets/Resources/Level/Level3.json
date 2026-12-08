@@ -1,0 +1,22 @@
+{
+  "levelName": "Level 3 - 连续跳跃",
+  "levelIndex": 3,
+  "platforms": [
+    { "position": {"x": -10, "y": 0, "z": 0}, "scale": {"x": 12, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 1.5, "y": 0.25, "z": 0}, "scale": {"x": 6, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 12.5, "y": 0.5, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 22, "y": 0.75, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 32.5, "y": 1.0, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 42, "y": 1.25, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 52.5, "y": 1.5, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 62, "y": 1.75, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 72.5, "y": 2.0, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 82, "y": 2.25, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 92.5, "y": 2.5, "z": 0}, "scale": {"x": 5, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 104, "y": 2.75, "z": 0}, "scale": {"x": 12, "y": 1, "z": 3}, "colorType": "Red", "isFinish": true, "type": "Normal" }
+  ],
+  "playerStartPos": {"x": -14.5, "y": 2.6, "z": 0},
+  "cameraStartPos": {"x": -22, "y": 6, "z": -6},
+  "backgroundColor": {"r": 0.035, "g": 0.09, "b": 0.118},
+  "tutorialText": "单跳与二段跳交替，注意颜色切换"
+}

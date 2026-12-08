@@ -8,10 +8,11 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Movement")]
     [SerializeField] private float forwardSpeed = 7f;
-    [SerializeField] private float jumpSpeed = 8.6f;
-    [SerializeField] private float longJumpBonus = 4.6f;
-    [SerializeField] private float longJumpHoldTime = 0.18f;
-    [SerializeField] private float gravity = -22f;
+    [SerializeField] private float jumpSpeed = 7.2f;
+    [SerializeField] private float doubleJumpSpeed = 6.4f;
+    [SerializeField] private float longJumpBonus = 1.8f;
+    [SerializeField] private float longJumpHoldTime = 0.22f;
+    [SerializeField] private float gravity = -24f;
     [SerializeField] private float deathHeight = -8f;
 
     [Header("Ground Check")]
@@ -22,6 +23,7 @@ public class PlayerController : MonoBehaviour
     private Vector3 velocity;
     private float holdTimer;
     private bool longJumpBoosted;
+    private int jumpsUsed;
     private int appliedColor = -1;
     private MaterialPropertyBlock colorBlock;
 
@@ -41,11 +43,17 @@ public class PlayerController : MonoBehaviour
 
         var input = architecture.GetSystem<InputSystem>();
         bool grounded = controller.isGrounded;
-        if (grounded && velocity.y < 0f) velocity.y = -2f;
-
-        if (input.ConsumeJump() && grounded)
+        if (grounded)
         {
-            velocity.y = jumpSpeed;
+            if (velocity.y < 0f) velocity.y = -2f;
+            jumpsUsed = 0;
+        }
+
+        if (input.ConsumeJump() && (grounded || jumpsUsed < 2))
+        {
+            bool isSecondJump = !grounded;
+            velocity.y = isSecondJump ? doubleJumpSpeed : jumpSpeed;
+            jumpsUsed = isSecondJump ? 2 : 1;
             holdTimer = 0f;
             longJumpBoosted = false;
         }
@@ -99,11 +107,13 @@ public class PlayerController : MonoBehaviour
     {
         if (colorBlock == null || appliedColor == model.ColorIndex) return;
         appliedColor = model.ColorIndex;
+        // 提亮一些，避免角色蓝色贴在深蓝跑道上时糊成一团。
+        Color tint = Color.Lerp(model.Color, Color.white, 0.35f);
         foreach (var renderer in GetComponentsInChildren<Renderer>(true))
         {
             renderer.GetPropertyBlock(colorBlock);
-            colorBlock.SetColor("_Color", model.Color);
-            colorBlock.SetColor("_BaseColor", model.Color);
+            colorBlock.SetColor("_Color", tint);
+            colorBlock.SetColor("_BaseColor", tint);
             renderer.SetPropertyBlock(colorBlock);
         }
     }
@@ -114,6 +124,7 @@ public class PlayerController : MonoBehaviour
         velocity = Vector3.zero;
         holdTimer = 0f;
         longJumpBoosted = false;
+        jumpsUsed = 0;
         appliedColor = -1;
         if (controller == null) controller = GetComponent<CharacterController>();
         if (controller == null) return;

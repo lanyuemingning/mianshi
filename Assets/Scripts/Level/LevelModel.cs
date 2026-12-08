@@ -38,6 +38,7 @@ public class LevelModel : IModel
         runtimeRoot.name = $"RuntimeLevel_{LevelIndex}";
 
         Vector3 startPosition;
+        // 预制体是关卡的最终内容，JSON 仅作为缺少预制体时的兜底配置。
         bool loaded = TryLoadPrefab(out startPosition) || TryLoadJsonData(out startPosition);
 
         if (!loaded)
@@ -92,6 +93,7 @@ public class LevelModel : IModel
         foreach (var collider in colliders)
         {
             if (collider is CharacterController) continue;
+            if (collider.gameObject.name.ToLowerInvariant().Contains("flag")) continue;
             if (!candidates.Contains(collider.gameObject)) candidates.Add(collider.gameObject);
         }
 
@@ -104,11 +106,14 @@ public class LevelModel : IModel
         for (int i = 0; i < candidates.Count; i++)
         {
             var platform = candidates[i];
-            var color = (PlatformColor)(i % ColorData.AllColors.Length);
-
             var matcher = platform.GetComponent<PlatformColorMatcher>();
-            if (matcher == null) matcher = platform.AddComponent<PlatformColorMatcher>();
-            matcher.PlatformColorType = color;
+            // 预制体自带的配色来自关卡数据，保留；只有没配色的平台才按顺序循环。
+            if (matcher == null)
+            {
+                matcher = platform.AddComponent<PlatformColorMatcher>();
+                matcher.PlatformColorType = (PlatformColor)(i % ColorData.AllColors.Length);
+            }
+            var color = matcher.PlatformColorType ?? PlatformColor.Blue;
 
             var renderer = platform.GetComponent<Renderer>();
             if (renderer != null)
