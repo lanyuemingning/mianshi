@@ -1,17 +1,18 @@
 {
-  "levelName": "Level 1",
+  "levelName": "Level 1 - 跳跃基础",
   "levelIndex": 1,
   "platforms": [
-    { "position": {"x": -6, "y": 0, "z": 0}, "scale": {"x": 8, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 6, "y": 0.6, "z": 0}, "scale": {"x": 8, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 18, "y": 1.2, "z": 0}, "scale": {"x": 8, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 30, "y": 1.2, "z": 0}, "scale": {"x": 8, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 42.5, "y": 1.8, "z": 0}, "scale": {"x": 7, "y": 1, "z": 3}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 54.5, "y": 1.8, "z": 0}, "scale": {"x": 8, "y": 1, "z": 3}, "colorType": "Red", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 67.5, "y": 2.4, "z": 0}, "scale": {"x": 9, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
-    { "position": {"x": 81, "y": 2.4, "z": 0}, "scale": {"x": 12, "y": 1, "z": 3}, "colorType": "Blue", "isFinish": true, "type": "Normal" }
+    { "position": {"x": -10, "y": 0, "z": 0}, "scale": {"x": 12, "y": 1, "z": 6}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 6, "y": 0.25, "z": 0}, "scale": {"x": 8, "y": 1, "z": 6}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 20, "y": 0.5, "z": 0}, "scale": {"x": 8, "y": 1, "z": 6}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 34, "y": 0.75, "z": 0}, "scale": {"x": 8, "y": 1, "z": 6}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 48, "y": 1.0, "z": 0}, "scale": {"x": 8, "y": 1, "z": 6}, "colorType": "Yellow", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 62, "y": 1.25, "z": 0}, "scale": {"x": 8, "y": 1, "z": 6}, "colorType": "Red", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 76, "y": 1.5, "z": 0}, "scale": {"x": 8, "y": 1, "z": 6}, "colorType": "Blue", "isFinish": false, "type": "Normal" },
+    { "position": {"x": 90, "y": 1.75, "z": 0}, "scale": {"x": 14, "y": 1, "z": 6}, "colorType": "Blue", "isFinish": true, "type": "Normal" }
   ],
-  "playerStartPos": {"x": -10, "y": 2.6, "z": 0},
-  "cameraStartPos": {"x": -15, "y": 5.5, "z": -7},
-  "backgroundColor": {"r": 0.027, "g": 0.082, "b": 0.125}
+  "playerStartPos": {"x": -14, "y": 2.6, "z": 0},
+  "cameraStartPos": {"x": -16, "y": 6, "z": -4},
+  "backgroundColor": {"r": 0.027, "g": 0.082, "b": 0.125},
+  "tutorialText": "按 Space 单跳，长按可加远"
 }

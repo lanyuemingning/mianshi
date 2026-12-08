@@ -8,7 +8,7 @@ public class PlayerVisuals : MonoBehaviour
 {
     [SerializeField] private string resourceFolder = "Player";
     [SerializeField] private string modelName = "player1";
-    [SerializeField] private float visualScale = 0.01f;
+    [SerializeField] private float visualScale = 0.036f;
 
     private Animation animationComponent;
     private AnimationClip runClip;

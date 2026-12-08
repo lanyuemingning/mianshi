@@ -12,6 +12,7 @@ public class GameBootstrap : MonoBehaviour
     [SerializeField] private bool buildGround = true;
     [SerializeField] private bool ensureLight = true;
     [SerializeField] private bool ensureCamera = true;
+    [SerializeField] private bool enableDepthOfField = false;
     [SerializeField] private Color groundBaseColor = new Color(0.04f, 0.12f, 0.16f, 1f);
 
     private void Awake()
@@ -34,7 +35,9 @@ public class GameBootstrap : MonoBehaviour
         }
 
         if (buildSkybox) ApplySkybox();
+        else ApplyFallbackBackground();
         if (buildGround) BuildMirrorGround();
+        if (enableDepthOfField) EnsureDepthOfField();
         SetupBackgroundMusic();
     }
 
@@ -56,6 +59,19 @@ public class GameBootstrap : MonoBehaviour
         source.Play();
     }
 
+    private void ApplyFallbackBackground()
+    {
+        RenderSettings.skybox = null;
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
+        RenderSettings.ambientLight = new Color(0.055f, 0.11f, 0.17f, 1f);
+        var camera = Camera.main;
+        if (camera != null)
+        {
+            camera.clearFlags = CameraClearFlags.SolidColor;
+            camera.backgroundColor = new Color(0.018f, 0.06f, 0.11f, 1f);
+        }
+    }
+
     private void ApplySkybox()
     {
         var shader = Shader.Find("Skybox/6 Sided");
@@ -74,7 +90,8 @@ public class GameBootstrap : MonoBehaviour
 
         if (front == null || back == null || left == null || right == null || up == null || down == null)
         {
-            Debug.LogWarning("[GameBootstrap] 天空盒贴图不全，请将 6 张 jpg 放到 Assets/Resources/Skybox/。");
+            Debug.LogWarning("[GameBootstrap] 天空盒贴图不全，已切换为深色纯色背景。");
+            ApplyFallbackBackground();
             return;
         }
 
@@ -91,13 +108,16 @@ public class GameBootstrap : MonoBehaviour
 
     private void BuildMirrorGround()
     {
-        if (GameObject.Find("Mirror Ground") != null) return;
+        var ground = GameObject.Find("Mirror Ground");
+        if (ground == null)
+        {
+            ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "Mirror Ground";
+            ground.transform.position = new Vector3(45f, -2f, 0f);
+            ground.transform.localScale = new Vector3(18f, 1f, 4f);
+        }
 
         var shader = Shader.Find("SixSquare/MirrorGround");
-        var ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        ground.name = "Mirror Ground";
-        ground.transform.position = new Vector3(45f, -2f, 0f);
-        ground.transform.localScale = new Vector3(18f, 1f, 4f);
 
         var groundCollider = ground.GetComponent<Collider>();
         if (groundCollider != null) groundCollider.enabled = false;
@@ -107,11 +127,22 @@ public class GameBootstrap : MonoBehaviour
         {
             var material = new Material(shader) { name = "RuntimeMirrorGround" };
             material.SetColor("_BaseColor", groundBaseColor);
+            material.SetFloat("_ReflectionStrength", 0.55f);
             renderer.sharedMaterial = material;
+            if (ground.GetComponent<PlanarMirrorReflection>() == null)
+                ground.AddComponent<PlanarMirrorReflection>();
         }
         else
         {
             renderer.sharedMaterial.color = groundBaseColor;
         }
+    }
+
+    private void EnsureDepthOfField()
+    {
+        var camera = Camera.main;
+        if (camera == null) return;
+        var effect = camera.GetComponent<DepthOfFieldEffect>();
+        if (effect == null) camera.gameObject.AddComponent<DepthOfFieldEffect>();
     }
 }

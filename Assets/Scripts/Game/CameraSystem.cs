@@ -9,8 +9,8 @@ public class CameraSystem : ISystem
     public void SetArchitecture(IArchitecture value) => _architecture = value;
 
     /// <summary>相对角色的偏移：左后方偏高，形成侧后方视角。</summary>
-    public Vector3 Offset { get; set; } = new Vector3(-5f, 4f, -7f);
-    public float FollowSpeed { get; set; } = 8f;
+    public Vector3 Offset { get; set; } = new Vector3(-2.5f, 2.2f, -3.5f);
+    public float FollowSpeed { get; set; } = 10f;
     public float LookHeight { get; set; } = 1.1f;
     public Transform Target { get; set; }
     public bool Initialized { get; set; }

@@ -8,12 +8,20 @@ public class GameUIController : MonoBehaviour
 {
     private Canvas canvas;
     private GameObject menu, hud, pause, result;
-    private Text timerText, levelText, colorText, resultText, resultHint;
+    private Text timerText, levelText, colorText, tutorialText, resultText, resultHint;
+    private Image tutorialBox, colorBox;
     private float elapsed;
     private GameStateSystem state;
     private LevelModel levels;
     private int pendingLevel = -1;
     private static Font cachedFont;
+
+    // 优化的配色方案
+    private static readonly Color PrimaryColor = new Color(0.2f, 0.7f, 1.0f);
+    private static readonly Color SecondaryColor = new Color(0.9f, 0.45f, 0.2f);
+    private static readonly Color AccentColor = new Color(0.25f, 0.85f, 0.75f);
+    private static readonly Color BackgroundDark = new Color(0.02f, 0.04f, 0.06f);
+    private static readonly Color PanelBackground = new Color(0.03f, 0.08f, 0.12f, 0.95f);
 
     private void Start()
     {
@@ -31,13 +39,22 @@ public class GameUIController : MonoBehaviour
         if (state.CurrentState == GameStateSystem.GameState.Playing)
         {
             elapsed += Time.deltaTime;
-            if (timerText != null) timerText.text = $"{elapsed:00.0}s";
+            if (timerText != null) timerText.text = $"{elapsed:00.00}s";
             if (levelText != null) levelText.text = $"LEVEL {levels.LevelIndex:00}";
             var player = GameArchitecture.Interface.GetModel<PlayerModel>();
             if (player != null && colorText != null)
             {
                 colorText.text = ColorData.GetColorName(player.ColorIndex);
                 colorText.color = player.Color;
+                if (colorBox != null) colorBox.color = player.Color;
+            }
+            if (tutorialText != null)
+            {
+                tutorialText.text = GetTutorialText();
+                if (tutorialBox != null)
+                {
+                    tutorialBox.color = levels.LevelIndex == 1 ? new Color(0.15f, 0.5f, 0.8f, 0.3f) : new Color(0.5f, 0.3f, 0.8f, 0.3f);
+                }
             }
         }
         else if (state.CurrentState == GameStateSystem.GameState.GameOver)
@@ -50,6 +67,19 @@ public class GameUIController : MonoBehaviour
         }
 
         if (Input.GetKeyDown(KeyCode.Escape) && state.CurrentState == GameStateSystem.GameState.Playing) ShowPause();
+    }
+
+    private string GetTutorialText()
+    {
+        if (levels.LevelIndex == 1)
+        {
+            if (elapsed < 5f) return "按 Space 进行跳跃";
+            if (elapsed < 12f) return "空 中 按 Space 进行二段跳";
+            return "掌握节奏：单跳 + 双跳";
+        }
+        if (levels.LevelIndex == 2) return "二段跳挑战：利用空中跳跃跨越更远";
+        if (levels.LevelIndex == 3) return "连 续 节 奏：单跳与双跳交替使用";
+        return "Space 跳跃 · 空中再按一次二段跳";
     }
 
     private void EnsureEventSystem()
@@ -68,180 +98,200 @@ public class GameUIController : MonoBehaviour
 
         var scaler = canvasGo.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.referenceResolution = new Vector2(1280, 720);
+        scaler.matchWidthOrHeight = 0.5f;
 
-        menu = Panel("MainMenu", new Color(0.025f, 0.08f, 0.13f, 0.94f));
-        Label(menu.transform, "六次方", 64, new Vector2(0f, 0.62f), new Vector2(1f, 0.80f), Color.white);
-        Label(menu.transform, "COLOR RUNNER", 22, new Vector2(0f, 0.56f), new Vector2(1f, 0.62f), new Color(0.3f, 0.85f, 1f));
-        Label(menu.transform, "跳过缺口 · 匹配颜色 · 冲向终点", 24, new Vector2(0.08f, 0.46f), new Vector2(0.92f, 0.54f), Color.white);
-        Button(menu.transform, "开始游戏", new Vector2(0.36f, 0.30f), new Vector2(0.64f, 0.40f), StartGame);
-        Label(menu.transform, "Space 跳跃 / 长按长跳    1 蓝 · 2 黄 · 3 红    Esc 暂停", 18,
-            new Vector2(0.08f, 0.10f), new Vector2(0.92f, 0.18f), new Color(0.7f, 0.82f, 0.88f));
+        menu = Panel("MainMenu", PanelBackground);
+        
+        // 标题区域 - 渐变效果
+        var titleContainer = new GameObject("TitleContainer", typeof(Image)).transform;
+        titleContainer.SetParent(menu.transform, false);
+        titleContainer.position = new Vector3(0, 0.7f);
+        titleContainer.localScale = Vector3.one;
+        
+        // 标题背景
+        var titleBg = AddImage(titleContainer, new Color(0.1f, 0.3f, 0.5f, 0.8f));
+        titleBg.rectTransform.sizeDelta = new Vector2(600, 120);
+        
+        // 标题文字
+        var titleText = AddText(titleContainer, "六次方", 82, new Vector2(0, 10), Color.white);
+        titleText.fontStyle = FontStyles.Bold;
+        
+        var subText = AddText(titleContainer, "COLOR RUNNER", 32, new Vector2(0, -45), new Color(0.3f, 0.85f, 1f));
+        subText.alignment = TextAnchor.MiddleCenter;
+        subText.fontStyle = FontStyles.Italic;
 
-        hud = new GameObject("HUD", typeof(RectTransform));
-        hud.transform.SetParent(canvas.transform, false);
-        timerText = Label(hud.transform, "00.0s", 26, new Vector2(0.78f, 0.88f), new Vector2(0.96f, 0.98f), Color.white);
-        levelText = Label(hud.transform, "LEVEL 01", 22, new Vector2(0.03f, 0.88f), new Vector2(0.22f, 0.98f), Color.white);
-        colorText = Label(hud.transform, "蓝色", 22, new Vector2(0.40f, 0.88f), new Vector2(0.60f, 0.98f), Color.cyan);
-        Button(hud.transform, "暂停", new Vector2(0.86f, 0.03f), new Vector2(0.97f, 0.11f), ShowPause);
+        // 副标题
+        Label(menu.transform, "跳过缺口 · 匹配颜色 · 冲向终点", 24, new Vector2(0.1f, 0.45f), new Vector2(0.9f, 0.52f), new Color(0.7f, 0.85f, 1f));
 
-        pause = Panel("PausePanel", new Color(0.01f, 0.04f, 0.08f, 0.9f));
-        Label(pause.transform, "已暂停", 48, new Vector2(0.1f, 0.62f), new Vector2(0.9f, 0.78f), Color.white);
-        Button(pause.transform, "继续", new Vector2(0.34f, 0.48f), new Vector2(0.66f, 0.57f), Resume);
-        Button(pause.transform, "重新开始", new Vector2(0.34f, 0.35f), new Vector2(0.66f, 0.44f), Restart);
-        Button(pause.transform, "返回标题", new Vector2(0.34f, 0.22f), new Vector2(0.66f, 0.31f), ShowMenu);
+        // 按钮容器
+        var buttonContainer = new GameObject("ButtonContainer", typeof(Image)).transform;
+        buttonContainer.SetParent(menu.transform, false);
+        buttonContainer.position = new Vector3(0, 0.25f);
+        
+        var buttonBg = AddImage(buttonContainer, new Color(0.05f, 0.1f, 0.15f, 0.6f));
+        buttonBg.rectTransform.sizeDelta = new Vector2(400, 180);
 
-        result = Panel("ResultPanel", new Color(0.01f, 0.04f, 0.08f, 0.92f));
-        resultText = Label(result.transform, "", 42, new Vector2(0.08f, 0.56f), new Vector2(0.92f, 0.76f), Color.white);
-        resultHint = Label(result.transform, "", 20, new Vector2(0.08f, 0.48f), new Vector2(0.92f, 0.56f), new Color(0.6f, 0.8f, 0.9f));
-        Button(result.transform, "继续", new Vector2(0.34f, 0.34f), new Vector2(0.66f, 0.44f), NextOrRetry);
-        Button(result.transform, "返回标题", new Vector2(0.34f, 0.20f), new Vector2(0.66f, 0.30f), ShowMenu);
+        Button(menu.transform, "开始游戏", new Vector2(0.36f, 0.25f), new Vector2(0.64f, 0.35f), StartGame, PrimaryColor);
+        Button(menu.transform, "重新开始", new Vector2(0.36f, 0.15f), new Vector2(0.64f, 0.25f), NextOrRetry, SecondaryColor);
+
+        // 操作说明 - 优化排版
+        var controls = Panel("Controls", new Color(0.02f, 0.04f, 0.06f, 0.8f));
+        controls.transform.position = new Vector3(-0.3f, -0.35f);
+        
+        Label(controls.transform, "操作说明", 18, new Vector2(-0.45f, 0.4f), new Vector2(0.45f, 0.48f), Color.white);
+        Label(controls.transform, "Space 一段跳", 16, new Vector2(-0.45f, 0.3f), new Vector2(0.45f, 0.36f), PrimaryColor);
+        Label(controls.transform, "空中再次按 Space 二段跳", 16, new Vector2(-0.45f, 0.2f), new Vector2(0.45f, 0.26f), PrimaryColor);
+        Label(controls.transform, "长按跳跃可延长距离", 16, new Vector2(-0.45f, 0.1f), new Vector2(0.45f, 0.16f), PrimaryColor);
+        Label(controls.transform, "Esc 暂停游戏", 16, new Vector2(-0.45f, 0.0f), new Vector2(0.45f, 0.06f), PrimaryColor);
+        Label(controls.transform, "1 蓝 · 2 黄 · 3 红", 16, new Vector2(-0.45f, -0.1f), new Vector2(0.45f, -0.04f), new Color(0.8f, 0.8f, 0.8f));
+
+        // 颜色说明
+        var colorContainer = new GameObject("ColorLegend", typeof(Image)).transform;
+        colorContainer.SetParent(menu.transform, false);
+        colorContainer.position = new Vector3(0.3f, -0.35f);
+        
+        var colorBg = AddImage(colorContainer, new Color(0.02f, 0.04f, 0.06f, 0.8f));
+        colorBg.rectTransform.sizeDelta = new Vector2(200, 120);
+        
+        AddColorLegend(colorContainer, "蓝色", ColorData.Blue, new Vector2(0, 0.35f));
+        AddColorLegend(colorContainer, "黄色", ColorData.Yellow, new Vector2(0, 0.15f));
+        AddColorLegend(colorContainer, "红色", ColorData.Red, new Vector2(0, -0.05f));
+
+        hud = Panel("GameHUD", new Color(0.02f, 0.04f, 0.06f, 0.7f));
+        hud.transform.position = new Vector3(0, 0.45f);
+        
+        // HUD 顶部行
+        var hudTop = new GameObject("HUDTop", typeof(Image)).transform;
+        hudTop.SetParent(hud.transform, false);
+        hudTop.position = new Vector3(0, 0.4f);
+        
+        var hudBg = AddImage(hudTop, new Color(0.05f, 0.1f, 0.15f, 0.5f));
+        hudBg.rectTransform.sizeDelta = new Vector2(1000, 80);
+
+        timerText = Label(hudTop, "00.00s", 28, new Vector2(-0.35f, 0), new Vector2(-0.15f, 0.05f), Color.white);
+        levelText = Label(hudTop, "LEVEL 01", 28, new Vector2(0.35f, 0), new Vector2(0.55f, 0.05f), new Color(0.3f, 0.85f, 1f));
+        
+        // 颜色指示器
+        var colorPanel = new GameObject("ColorIndicator", typeof(Image)).transform;
+        colorPanel.SetParent(hudTop, false);
+        colorPanel.position = new Vector3(0, 0);
+        colorBox = AddImage(colorPanel, ColorData.Blue);
+        colorBox.rectTransform.sizeDelta = new Vector2(120, 40);
+        
+        colorText = AddText(colorPanel, "蓝色", 22, new Vector2(0, 0), Color.white);
+        colorText.alignment = TextAnchor.MiddleCenter;
+        colorText.fontStyle = FontStyles.Bold;
+
+        // 教学提示框
+        tutorialBox = AddImage(hud, new Color(0.15f, 0.5f, 0.8f, 0.25f));
+        tutorialBox.rectTransform.sizeDelta = new Vector2(1000, 60);
+        tutorialBox.rectTransform.anchoredPosition = new Vector2(0, -0.3f);
+        
+        tutorialText = AddText(hud, "教学 1：按 Space 练习一段跳", 20, new Vector2(0, -0.3f), Color.white);
+        tutorialText.alignment = TextAnchor.MiddleCenter;
+        tutorialText.fontStyle = FontStyles.Bold;
+
+        pause = Panel("PauseMenu", PanelBackground);
+        Label(pause.transform, "已暂停", 64, new Vector2(-0.2f, 0.3f), new Vector2(0.2f, 0.4f), Color.white);
+        Button(pause.transform, "继续游戏", new Vector2(0.36f, 0.15f), new Vector2(0.64f, 0.25f), ResumeGame, PrimaryColor);
+        Button(pause.transform, "重新开始", new Vector2(0.36f, 0.05f), new Vector2(0.64f, 0.15f), NextOrRetry, SecondaryColor);
+        Button(pause.transform, "返回主菜单", new Vector2(0.36f, -0.05f), new Vector2(0.64f, 0.05f), ReturnToMenu, AccentColor);
+
+        result = Panel("ResultPanel", PanelBackground);
+        resultText = AddText(result.transform, "挑战完成！", 64, new Vector2(0, 0.4f), Color.white);
+        resultText.alignment = TextAnchor.MiddleCenter;
+        resultText.fontStyle = FontStyles.Bold;
+        
+        resultHint = AddText(result.transform, "用时: 00.00s", 24, new Vector2(0, 0.25f), new Color(0.7f, 0.85f, 1f));
+        resultHint.alignment = TextAnchor.MiddleCenter;
+
+        Button(result.transform, "下一关", new Vector2(0.36f, 0.10f), new Vector2(0.64f, 0.20f), NextLevel, PrimaryColor);
+        Button(result.transform, "重新挑战", new Vector2(0.36f, 0.0f), new Vector2(0.64f, 0.10f), NextOrRetry, SecondaryColor);
+        Button(result.transform, "返回主菜单", new Vector2(0.36f, -0.10f), new Vector2(0.64f, 0.0f), ReturnToMenu, AccentColor);
     }
 
-    private GameObject Panel(string name, Color color)
+    private void AddColorLegend(Transform parent, string text, Color color, Vector2 position)
     {
-        var go = new GameObject(name, typeof(RectTransform), typeof(Image));
-        go.transform.SetParent(canvas.transform, false);
-        var rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = Vector2.zero;
-        rt.anchorMax = Vector2.one;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-        go.GetComponent<Image>().color = color;
-        return go;
-    }
-
-    private Text Label(Transform parent, string text, int size, Vector2 min, Vector2 max, Color color)
-    {
-        var go = new GameObject("Label", typeof(RectTransform), typeof(Text));
-        go.transform.SetParent(parent, false);
-        var rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = min;
-        rt.anchorMax = max;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-
-        var label = go.GetComponent<Text>();
-        label.text = text;
-        label.font = GetFont();
-        label.fontSize = size;
-        label.alignment = TextAnchor.MiddleCenter;
-        label.color = color;
-        label.resizeTextForBestFit = true;
-        label.resizeTextMinSize = 10;
-        label.resizeTextMaxSize = size;
-        label.horizontalOverflow = HorizontalWrapMode.Wrap;
-        label.verticalOverflow = VerticalWrapMode.Overflow;
-        label.raycastTarget = false;
-        return label;
-    }
-
-    private void Button(Transform parent, string text, Vector2 min, Vector2 max, UnityEngine.Events.UnityAction onClick)
-    {
-        var go = new GameObject($"{text}Button", typeof(RectTransform), typeof(Image), typeof(Button));
-        go.transform.SetParent(parent, false);
-        var rt = go.GetComponent<RectTransform>();
-        rt.anchorMin = min;
-        rt.anchorMax = max;
-        rt.offsetMin = Vector2.zero;
-        rt.offsetMax = Vector2.zero;
-
-        var image = go.GetComponent<Image>();
-        image.color = new Color(0.05f, 0.48f, 0.62f, 0.96f);
-
-        var button = go.GetComponent<Button>();
-        button.targetGraphic = image;
-        button.onClick.AddListener(onClick);
-
-        Label(go.transform, text, 23, Vector2.zero, Vector2.one, Color.white);
-    }
-
-    private static Font GetFont()
-    {
-        if (cachedFont != null) return cachedFont;
-        cachedFont = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-        if (cachedFont == null) cachedFont = Resources.GetBuiltinResource<Font>("Arial.ttf");
-        if (cachedFont == null)
-        {
-            var fonts = Resources.FindObjectsOfTypeAll<Font>();
-            if (fonts != null && fonts.Length > 0) cachedFont = fonts[0];
-        }
-        return cachedFont;
-    }
-
-    private void ShowMenu()
-    {
-        Time.timeScale = 1f;
-        pendingLevel = -1;
-        if (state != null) state.SetState(GameStateSystem.GameState.Menu);
-        SetPanels(menu, null);
+        var colorEntry = new GameObject("ColorEntry", typeof(Image)).transform;
+        colorEntry.SetParent(parent, false);
+        colorEntry.position = position;
+        
+        var colorSwatch = AddImage(colorEntry, color);
+        colorSwatch.rectTransform.sizeDelta = new Vector2(30, 30);
+        colorSwatch.rectTransform.anchoredPosition = new Vector2(-50, 0);
+        
+        Label(parent, text, 16, new Vector2(-0.2f, position.y - 0.02f), new Vector2(0.2f, position.y + 0.04f), Color.white);
     }
 
     private void StartGame()
     {
-        Time.timeScale = 1f;
-        elapsed = 0f;
-        int index = pendingLevel > 0 ? pendingLevel : 1;
-        pendingLevel = -1;
-
-        var level = levels;
-        if (level != null)
+        if (pendingLevel >= 0)
         {
-            level.LoadLevel(index);
-            level.IsPlaying = true;
+            GameArchitecture.Interface.GetModel<LevelModel>().LoadLevel(pendingLevel);
+            pendingLevel = -1;
         }
-
-        var player = GameArchitecture.Interface.GetModel<PlayerModel>();
-        if (player != null) player.Reset();
-
-        if (state != null) state.SetState(GameStateSystem.GameState.Playing);
         SetPanels(null, hud);
-        if (timerText != null) timerText.text = "00.0s";
+        state.ToPlaying();
+        elapsed = 0f;
+        result.SetActive(false);
+    }
+
+    private void ShowMenu()
+    {
+        SetPanels(menu, null);
+        state.SetState(GameStateSystem.GameState.Menu);
     }
 
     private void ShowPause()
     {
-        if (state == null || state.CurrentState != GameStateSystem.GameState.Playing) return;
+        SetPanels(pause, hud);
         state.SetState(GameStateSystem.GameState.Paused);
         Time.timeScale = 0f;
-        pause.SetActive(true);
-        result.SetActive(false);
     }
 
-    private void Resume()
+    public void ResumeGame()
     {
-        pause.SetActive(false);
+        SetPanels(null, hud);
+        state.SetState(GameStateSystem.GameState.Playing);
         Time.timeScale = 1f;
-        if (state != null) state.SetState(GameStateSystem.GameState.Playing);
     }
 
-    private void Restart()
+    public void ReturnToMenu()
     {
-        pendingLevel = levels != null ? levels.LevelIndex : 1;
-        pause.SetActive(false);
-        result.SetActive(false);
-        StartGame();
+        ShowMenu();
+    }
+
+    private void NextLevel()
+    {
+        int nextLevel = levels.LevelIndex + 1;
+        if (nextLevel <= 3)
+        {
+            pendingLevel = nextLevel;
+            StartGame();
+        }
+        else
+        {
+            resultText.text = "全关卡通关！";
+            resultHint.text = "恭喜完成所有关卡！";
+            ShowResult(true);
+        }
     }
 
     private void ShowResult(bool won)
     {
-        Time.timeScale = 0f;
-        result.SetActive(true);
-        pause.SetActive(false);
-
+        SetPanels(result, null);
+        
         if (won)
         {
-            int next = levels.LevelIndex == 1 ? 2 : 1;
-            pendingLevel = next;
-            resultText.text = $"第 {levels.LevelIndex} 关完成";
-            if (resultHint != null) resultHint.text = $"用时 {elapsed:0.0} 秒 · 点击继续进入第 {next} 关";
+            resultText.text = "关卡完成！";
+            resultHint.text = $"用时: {elapsed:0.00} 秒";
         }
         else
         {
-            pendingLevel = -1;
             var reason = GameArchitecture.Interface.GetModel<PlayerModel>().DeathReason;
             resultText.text = "挑战失败";
-            if (resultHint != null) resultHint.text = $"{reason} · 用时 {elapsed:0.0} 秒";
+            resultHint.text = $"{reason} · 用时 {elapsed:0.00} 秒";
         }
 
         if (state != null)
@@ -265,5 +315,152 @@ public class GameUIController : MonoBehaviour
         if (pause != null) pause.SetActive(visibleFullscreen == pause);
         if (result != null) result.SetActive(visibleFullscreen == result);
         if (hud != null) hud.SetActive(visibleHud == hud);
+    }
+
+    // UI 辅助函数
+    private GameObject Panel(string name, Color bgColor)
+    {
+        var panel = new GameObject(name, typeof(Image));
+        panel.transform.SetParent(canvas.transform, false);
+        var image = panel.GetComponent<Image>();
+        image.color = bgColor;
+        
+        var rect = panel.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.sizeDelta = Vector2.zero;
+        
+        return panel;
+    }
+
+    private Text Label(Transform parent, string text, int fontSize, Vector2 anchorMin, Vector2 anchorMax, Color color)
+    {
+        var obj = new GameObject("Label", typeof(Text));
+        obj.transform.SetParent(parent, false);
+        obj.transform.localScale = Vector3.one;
+        
+        var textComp = obj.GetComponent<Text>();
+        textComp.text = text;
+        textComp.font = GetFont();
+        textComp.fontSize = fontSize;
+        textComp.color = color;
+        textComp.alignment = TextAnchor.MiddleLeft;
+        textComp.fontStyle = FontStyles.Normal;
+        textComp.horizontalOverflow = HorizontalWrapMode.Overflow;
+        textComp.verticalOverflow = VerticalWrapMode.Overflow;
+        textComp.raycastTarget = false;
+        
+        var rect = obj.GetComponent<RectTransform>();
+        rect.anchorMin = anchorMin;
+        rect.anchorMax = anchorMax;
+        rect.anchoredPosition = Vector2.zero;
+        
+        return textComp;
+    }
+
+    private Text AddText(Transform parent, string text, int fontSize, Vector2 anchoredPosition, Color color)
+    {
+        var obj = new GameObject("Text", typeof(Text));
+        obj.transform.SetParent(parent, false);
+        obj.transform.localScale = Vector3.one;
+        
+        var textComp = obj.GetComponent<Text>();
+        textComp.text = text;
+        textComp.font = GetFont();
+        textComp.fontSize = fontSize;
+        textComp.color = color;
+        textComp.alignment = TextAnchor.MiddleLeft;
+        textComp.fontStyle = FontStyles.Normal;
+        textComp.horizontalOverflow = HorizontalWrapMode.Overflow;
+        textComp.verticalOverflow = VerticalWrapMode.Overflow;
+        textComp.raycastTarget = false;
+        
+        var rect = obj.GetComponent<RectTransform>();
+        rect.anchoredPosition = anchoredPosition;
+        rect.sizeDelta = new Vector2(300, 50);
+        
+        return textComp;
+    }
+
+    private Image AddImage(Transform parent, Color color)
+    {
+        var obj = new GameObject("Image", typeof(Image));
+        obj.transform.SetParent(parent, false);
+        obj.transform.localScale = Vector3.one;
+        
+        var img = obj.GetComponent<Image>();
+        img.color = color;
+        img.raycastTarget = false;
+        
+        var rect = obj.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 0.5f);
+        rect.anchorMax = new Vector2(0.5f, 0.5f);
+        
+        return img;
+    }
+
+    private void Button(Transform parent, string text, Vector2 anchorMin, Vector2 anchorMax, System.Action onClick, Color? bgColor = null)
+    {
+        var btnObj = new GameObject("Button", typeof(Image), typeof(Button));
+        btnObj.transform.SetParent(parent, false);
+        btnObj.transform.localScale = Vector3.one;
+        
+        var image = btnObj.GetComponent<Image>();
+        image.color = bgColor ?? new Color(0.2f, 0.6f, 0.9f, 0.8f);
+        image.raycastTarget = true;
+        
+        var btn = btnObj.GetComponent<Button>();
+        btn.onClick.AddListener(onClick);
+        btn.transition = Selectable.Transition.ColorTint;
+        btn.colors = new UnityEngine.UI.ColorBlock
+        {
+            normalColor = bgColor ?? new Color(0.2f, 0.6f, 0.9f, 0.8f),
+            highlightedColor = bgColor ?? new Color(0.3f, 0.7f, 1f, 1f),
+            pressedColor = new Color(0.15f, 0.45f, 0.7f, 1f),
+            disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.5f),
+            colorMultiplier = 1f,
+            fadeDuration = 0.1f
+        };
+        
+        var textObj = new GameObject("Text", typeof(Text));
+        textObj.transform.SetParent(btnObj.transform, false);
+        textObj.transform.localScale = Vector3.one;
+        
+        var textComp = textObj.GetComponent<Text>();
+        textComp.text = text;
+        textComp.font = GetFont();
+        textComp.fontSize = 28;
+        textComp.color = Color.white;
+        textComp.alignment = TextAnchor.MiddleCenter;
+        textComp.fontStyle = FontStyles.Bold;
+        textComp.horizontalOverflow = HorizontalWrapMode.Wrap;
+        textComp.verticalOverflow = VerticalWrapMode.Wrap;
+        textComp.raycastTarget = false;
+        
+        var rect = textObj.GetComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.sizeDelta = Vector2.zero;
+        
+        var btnRect = btnObj.GetComponent<RectTransform>();
+        btnRect.anchorMin = anchorMin;
+        btnRect.anchorMax = anchorMax;
+        btnRect.sizeDelta = Vector2.zero;
+    }
+
+    private Font GetFont()
+    {
+        if (cachedFont != null) return cachedFont;
+        var fonts = Font.GetOSInstalledFontNames();
+        foreach (var fontName in fonts)
+        {
+            if (fontName.Contains("Microsoft") || fontName.Contains("SimSun") || fontName.Contains("Hei"))
+            {
+                cachedFont = Font.CreateDynamicFontFromOSFont(fontName, 14);
+                if (cachedFont != null) return cachedFont;
+            }
+        }
+        cachedFont = Font.CreateDynamicFontFromOSFont("Arial", 14);
+        return cachedFont;
     }
 }

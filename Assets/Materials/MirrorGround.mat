@@ -18,5 +18,5 @@ Material:
     m_Floats: []
     m_Colors:
     - _BaseColor: {r: 0.04, g: 0.12, b: 0.16, a: 1}
-    - _ReflectionStrength: {r: 0.35, g: 0.35, b: 0.35, a: 0.35}
+    - _ReflectionStrength: {r: 0.18, g: 0.18, b: 0.18, a: 0.18}
     - _FresnelPower: {r: 2, g: 2, b: 2, a: 2}

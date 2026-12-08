@@ -38,6 +38,7 @@ public class LevelModel : IModel
         runtimeRoot.name = $"RuntimeLevel_{LevelIndex}";
 
         Vector3 startPosition;
+        // 预制体是关卡的最终内容，JSON 仅作为缺少预制体时的兜底配置。
         bool loaded = TryLoadPrefab(out startPosition) || TryLoadJsonData(out startPosition);
 
         if (!loaded)
@@ -92,6 +93,7 @@ public class LevelModel : IModel
         foreach (var collider in colliders)
         {
             if (collider is CharacterController) continue;
+            if (collider.gameObject.name.ToLowerInvariant().Contains("flag")) continue;
             if (!candidates.Contains(collider.gameObject)) candidates.Add(collider.gameObject);
         }
 
