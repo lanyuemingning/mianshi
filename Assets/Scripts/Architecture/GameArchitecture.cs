@@ -27,11 +27,11 @@ namespace SixSquare
             // RegisterUtility<IAudioUtility>(new AudioUtility());
 
             // ---------------- Model 数据层 ----------------
-            // RegisterModel<IPlayerModel>(new PlayerModel());
+            RegisterModel<IPlayerModel>(new PlayerModel());
             // RegisterModel<ILevelModel>(new LevelModel());
 
             // ---------------- System 系统层 ----------------
-            // RegisterSystem<IGameStateSystem>(new GameStateSystem());
+            RegisterSystem<IPlayerSystem>(new PlayerSystem());
             // RegisterSystem<IInputSystem>(new InputSystem());
 
             // 注意：这里的注册顺序不影响初始化顺序。
