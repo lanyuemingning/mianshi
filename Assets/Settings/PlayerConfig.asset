@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c0b0fa08b7ad7f44080369e8e94d76c7, type: 3}
   m_Name: PlayerConfig
   m_EditorClassIdentifier: 
-  moveSpeed: 8
+  moveSpeed: 12
   gravity: 34
   coyoteTime: 0.1
   maxAirborneSeconds: 3
