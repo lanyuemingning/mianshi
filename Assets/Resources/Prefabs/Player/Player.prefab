@@ -383,6 +383,7 @@ GameObject:
   - component: {fileID: 2096885128829308685}
   - component: {fileID: 352871795304465114}
   - component: {fileID: 7684938174033775411}
+  - component: {fileID: 5423618793028897406}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -512,6 +513,26 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   openingShot: {fileID: 6682532166105691329}
   gameplayShot: {fileID: 1138693584537292324}
+--- !u!114 &5423618793028897406
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 9029165505902600694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d7369c708f1f449da3559ca6c54d76aa, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  depthOfFieldShader: {fileID: 4800000, guid: fa2910bd39fe4c7891d4d50b6ca199c7, type: 3}
+  focusTarget: {fileID: 7272806553515141377}
+  focusOffset: {x: 0, y: 1.25, z: 0}
+  focusDistance: 12
+  sharpRange: 1.2
+  falloff: 7
+  intensity: 0.8
+  blurRadius: 4
 --- !u!1001 &7272806553514750877
 PrefabInstance:
   m_ObjectHideFlags: 0
