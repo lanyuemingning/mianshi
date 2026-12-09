@@ -5,8 +5,15 @@ namespace SixSquare
     public sealed class JumpCommand : AbstractCommand<JumpKind>
     {
         readonly bool useCoyoteJump;
-        public JumpCommand(bool useCoyoteJump = false) => this.useCoyoteJump = useCoyoteJump;
-        protected override JumpKind OnExecute() => this.GetSystem<IPlayerSystem>().TryJump(useCoyoteJump);
+        readonly bool canDoubleJump;
+
+        public JumpCommand(bool useCoyoteJump = false, bool canDoubleJump = true)
+        {
+            this.useCoyoteJump = useCoyoteJump;
+            this.canDoubleJump = canDoubleJump;
+        }
+
+        protected override JumpKind OnExecute() => this.GetSystem<IPlayerSystem>().TryJump(useCoyoteJump, canDoubleJump);
     }
 
     public sealed class SelectColorCommand : AbstractCommand<bool>

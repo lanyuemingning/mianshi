@@ -118,7 +118,11 @@ namespace SixSquare.Editor
                 capsule.height = height;
                 capsule.radius = .32f;
                 capsule.center = Vector3.up * (height * .5f);
-                root.AddComponent<PlayerController>();
+                var config = AssetDatabase.LoadAssetAtPath<PlayerConfig>("Assets/Settings/PlayerConfig.asset");
+                if (!config) throw new InvalidOperationException("Missing default PlayerConfig asset.");
+                var player = new SerializedObject(root.AddComponent<PlayerController>());
+                player.FindProperty("config").objectReferenceValue = config;
+                player.ApplyModifiedPropertiesWithoutUndo();
                 var result = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
                 if (!result) throw new IOException("Cannot save " + PrefabPath);
                 return result;

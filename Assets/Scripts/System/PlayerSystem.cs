@@ -8,7 +8,7 @@ namespace SixSquare
     {
         void Reset(bool grounded);
         void SetGrounded(bool grounded);
-        JumpKind TryJump(bool useCoyoteJump);
+        JumpKind TryJump(bool useCoyoteJump, bool canDoubleJump = true);
         bool SelectColor(GameColor color);
     }
 
@@ -30,10 +30,11 @@ namespace SixSquare
             model.SetMotion(grounded, grounded ? 0 : 1);
         }
 
-        public JumpKind TryJump(bool useCoyoteJump)
+        public JumpKind TryJump(bool useCoyoteJump, bool canDoubleJump = true)
         {
             if (model.JumpsUsed >= 2) return JumpKind.None;
             var isFirstJump = model.IsGrounded || (useCoyoteJump && model.JumpsUsed == 1);
+            if (!isFirstJump && !canDoubleJump) return JumpKind.None;
             var kind = isFirstJump ? JumpKind.First : JumpKind.Double;
             model.SetMotion(false, isFirstJump ? 1 : 2);
             return kind;
