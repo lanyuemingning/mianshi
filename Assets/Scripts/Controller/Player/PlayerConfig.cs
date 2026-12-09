@@ -10,8 +10,6 @@ namespace SixSquare
         [SerializeField, Min(0.01f)] float gravity = 34f;
         [Tooltip("离开平台后仍允许补第一跳的时间。设为 0 可关闭。")]
         [SerializeField, Min(0f)] float coyoteTime = 0.15f;
-        [Tooltip("连续离地超过此时间即判失败，落地后计时清零。")]
-        [SerializeField, Min(0.01f)] float maxAirborneSeconds = 3f;
 
         [Header("第一跳")]
         [SerializeField, Min(0.01f)] float jumpHeight = 1.0876471f;
@@ -27,7 +25,6 @@ namespace SixSquare
         public float MoveSpeed => moveSpeed;
         public float Gravity => gravity;
         public float CoyoteTime => coyoteTime;
-        public float MaxAirborneSeconds => maxAirborneSeconds;
         public bool CanDoubleJump => canDoubleJump;
 
         public float JumpSpeed(JumpKind kind)

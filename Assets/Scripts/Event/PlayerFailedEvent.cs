@@ -7,7 +7,7 @@ namespace SixSquare
     {
         None,
         ColorMismatch,
-        AirborneTimeout
+        WaterContact
     }
 
     public struct PlayerFailedEvent

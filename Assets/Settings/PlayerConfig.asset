@@ -15,7 +15,6 @@ MonoBehaviour:
   moveSpeed: 12
   gravity: 34
   coyoteTime: 0.1
-  maxAirborneSeconds: 3
   jumpHeight: 3
   jumpDistance: 10
   canDoubleJump: 1

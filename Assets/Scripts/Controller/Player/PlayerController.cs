@@ -23,7 +23,7 @@ namespace SixSquare
         float verticalSpeed;
         JumpKind activeJump;
         bool hasFailed;
-        float airborneSeconds;
+        const int WaterLayer = 4; // Unity built-in Water layer.
         float coyoteDeadline;
 
         public IArchitecture GetArchitecture() => GameArchitecture.Interface;
@@ -52,7 +52,6 @@ namespace SixSquare
             }
 
             activeJump = JumpKind.None;
-            airborneSeconds = 0f;
             coyoteDeadline = float.NegativeInfinity;
             hasFailed = false;
             HasFinished = false;
@@ -97,12 +96,6 @@ namespace SixSquare
             if ((flags & CollisionFlags.Above) != 0 && verticalSpeed > 0f) verticalSpeed = 0f;
             bool grounded = distanceY <= 0f && (flags & CollisionFlags.Below) != 0;
             if (grounded) activeJump = JumpKind.None;
-            airborneSeconds = grounded ? 0f : airborneSeconds + dt;
-            if (airborneSeconds > config.MaxAirborneSeconds)
-            {
-                Fail(PlayerFailureReason.AirborneTimeout);
-                return;
-            }
             if (grounded == IsGrounded) return;
             // Leaving a platform opens the coyote window; a normal jump already consumed it.
             // Landing or any airborne state clears stale windows before the next edge.
@@ -125,7 +118,12 @@ namespace SixSquare
 
         void CheckBlock(Collider collider)
         {
-            if (IsRunOver || !collider) return;
+            if (IsRunOver || !isActiveAndEnabled || !collider) return;
+            if (collider.gameObject.layer == WaterLayer)
+            {
+                Fail(PlayerFailureReason.WaterContact);
+                return;
+            }
             var block = collider.GetComponent<LevelBlock>();
             if (!block) block = collider.GetComponentInParent<LevelBlock>();
             if (block && !block.Matches(CurrentColor)) Fail(PlayerFailureReason.ColorMismatch);
