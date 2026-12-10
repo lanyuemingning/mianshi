@@ -29,12 +29,12 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Clarity: 1
+    - _Clarity: 0.94
     - _ReflectionReady: 0
-    - _ReflectionStrength: 0.78
+    - _ReflectionStrength: 0.82
     - _RippleScale: 1.5
     - _RippleSpeed: 0.8
     - _RippleStrength: 0.0015
     m_Colors:
-    - _WaterColor: {r: 0.18431373, g: 0.27450982, b: 0.38431373, a: 1}
+    - _WaterColor: {r: 0.045, g: 0.13, b: 0.205, a: 1}
   m_BuildTextureStacks: []

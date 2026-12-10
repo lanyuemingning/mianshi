@@ -25,13 +25,16 @@ namespace SixSquare
             // ---------------- Utility 工具层（最底层，先注册便于阅读） ----------------
             // RegisterUtility<IStorageUtility>(new StorageUtility());
             // RegisterUtility<IAudioUtility>(new AudioUtility());
+            RegisterUtility<IRunnerScoreboardUtility>(new RunnerScoreboardUtility());
 
             // ---------------- Model 数据层 ----------------
             RegisterModel<IPlayerModel>(new PlayerModel());
+            RegisterModel<IRunnerGameSessionModel>(new RunnerGameSessionModel());
             // RegisterModel<ILevelModel>(new LevelModel());
 
             // ---------------- System 系统层 ----------------
             RegisterSystem<IPlayerSystem>(new PlayerSystem());
+            RegisterSystem<IRunnerGameSessionSystem>(new RunnerGameSessionSystem());
             // RegisterSystem<IInputSystem>(new InputSystem());
 
             // 注意：这里的注册顺序不影响初始化顺序。

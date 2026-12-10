@@ -1,59 +1,71 @@
-using QFramework;
 using UnityEngine;
 
 namespace SixSquare
 {
+    /// <summary>
+    /// Plays the level music playlist on a local AudioSource.
+    /// Avoids QFramework AudioKit, whose music volume is still null if playback starts
+    /// before AudioKit's architecture init (including editor domain reloads).
+    /// </summary>
     [DisallowMultipleComponent]
     public sealed class LevelBackgroundMusic : MonoBehaviour
     {
-        [SerializeField] private AudioClip[] tracks;
-        [SerializeField, Range(0f, 1f)] private float volume = 0.7f;
+        [SerializeField] AudioClip[] tracks;
+        [SerializeField, Range(0f, 1f)] float volume = 0.7f;
 
-        private int nextTrackIndex;
-        private bool advancePending;
-        private bool startedPlayback;
+        AudioSource source;
+        int nextTrackIndex;
+        bool playing;
 
-        private void OnEnable()
+        void OnEnable()
         {
+            if (!Application.isPlaying) return;
             nextTrackIndex = 0;
             PlayNextTrack();
         }
 
-        private void Update()
+        void Update()
         {
-            if (!advancePending) return;
-            advancePending = false;
+            if (!playing || !source || source.isPlaying) return;
             PlayNextTrack();
         }
 
-        private void PlayNextTrack()
+        void OnDisable()
         {
-            if (tracks == null || tracks.Length == 0) return;
+            playing = false;
+            if (source) source.Stop();
+        }
+
+        void PlayNextTrack()
+        {
+            if (!Application.isPlaying || tracks == null || tracks.Length == 0)
+            {
+                playing = false;
+                return;
+            }
+
+            if (!source)
+            {
+                source = GetComponent<AudioSource>();
+                if (!source) source = gameObject.AddComponent<AudioSource>();
+                source.playOnAwake = false;
+                source.loop = false;
+                source.spatialBlend = 0f;
+            }
 
             for (int i = 0; i < tracks.Length; i++)
             {
                 var clip = tracks[nextTrackIndex];
                 nextTrackIndex = (nextTrackIndex + 1) % tracks.Length;
                 if (!clip) continue;
-
-                AudioKit.PlayMusic(clip, loop: false, onEndCallback: QueueNextTrack, volume: volume);
-                startedPlayback = true;
+                source.clip = clip;
+                source.volume = volume;
+                source.Play();
+                playing = true;
                 return;
             }
-        }
 
-        private void QueueNextTrack()
-        {
-            // AudioKit stops the completed track after invoking this callback.
-            if (isActiveAndEnabled) advancePending = true;
-        }
-
-        private void OnDisable()
-        {
-            advancePending = false;
-            if (!startedPlayback) return;
-            startedPlayback = false;
-            AudioKit.StopMusic();
+            playing = false;
         }
     }
 }

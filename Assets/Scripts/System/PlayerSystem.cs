@@ -8,6 +8,7 @@ namespace SixSquare
     {
         void Reset(bool grounded);
         void SetGrounded(bool grounded);
+        void ResetJumpForBounce();
         JumpKind TryJump(bool useCoyoteJump, bool canDoubleJump = true);
         bool SelectColor(GameColor color);
     }
@@ -29,6 +30,8 @@ namespace SixSquare
             // Walking off a ledge spends the ground jump.
             model.SetMotion(grounded, grounded ? 0 : 1);
         }
+
+        public void ResetJumpForBounce() => model.SetMotion(false, 1);
 
         public JumpKind TryJump(bool useCoyoteJump, bool canDoubleJump = true)
         {

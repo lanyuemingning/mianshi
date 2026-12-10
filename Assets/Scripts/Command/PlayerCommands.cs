@@ -2,6 +2,11 @@ using QFramework;
 
 namespace SixSquare
 {
+    internal sealed class ResetJumpForBounceCommand : AbstractCommand
+    {
+        protected override void OnExecute() => this.GetSystem<IPlayerSystem>().ResetJumpForBounce();
+    }
+
     public sealed class JumpCommand : AbstractCommand<JumpKind>
     {
         readonly bool useCoyoteJump;

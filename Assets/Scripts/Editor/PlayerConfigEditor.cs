@@ -11,6 +11,10 @@ namespace SixSquare.Editor
         {
             serializedObject.Update();
 
+            DrawField("airAbility", "空中能力");
+            DrawField("glideFallSpeed", "滑翔最大下落速度（米/秒）");
+            DrawField("longJumpHoldTime", "大跳最大按住时间（秒）");
+            DrawField("longJumpLift", "大跳上升加速度（米/秒²）");
             DrawField("moveSpeed", "移动速度（米/秒）");
             DrawField("gravity", "重力加速度（米/秒²）");
             DrawField("coyoteTime", "土狼时间（秒）");

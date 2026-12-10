@@ -4,7 +4,7 @@ namespace SixSquare
 {
     public enum GameColor { Red, Blue }
 
-    public enum BlockColor { Red = 0, Blue = 1, Black = 2 }
+    public enum BlockColor { Red = 0, Blue = 1, Black = 2, Rainbow = 3 }
 
     public static class GameDefine
     {

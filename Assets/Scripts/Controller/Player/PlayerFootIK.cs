@@ -65,7 +65,7 @@ namespace SixSquare
                 var hit = groundHits[i];
                 if (hit.point.y > baseY + SurfaceTolerance || hit.normal.y < 0.7f) continue;
                 var block = hit.collider.GetComponentInParent<LevelBlock>();
-                if (block && block.isActiveAndEnabled && block.Matches(player.CurrentColor))
+                if (block && block.isActiveAndEnabled && (block.IsRainbow || block.Matches(player.CurrentColor)))
                     lift = Mathf.Max(lift, hit.point.y + soleOffset - point.y);
             }
             return lift;

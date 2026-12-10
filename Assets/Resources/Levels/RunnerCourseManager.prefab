@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &8117525683964125556
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 551375309460573349}
+  - component: {fileID: 8884246920764121244}
+  - component: {fileID: 6702446547427983351}
+  m_Layer: 0
+  m_Name: RunnerCourseManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &551375309460573349
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8117525683964125556}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8884246920764121244
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8117525683964125556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e41445e780bb60e4b8c68589367d1cca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  levelOne: {fileID: 0}
+  levelTwo: {fileID: 0}
+  endlessCourse: {fileID: 6702446547427983351}
+--- !u!114 &6702446547427983351
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8117525683964125556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f7f961a58147f74fa9e44a650f474cc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  startZ: 0
+  laneWidth: 5
+  segmentLength: 42
+  keepAhead: 4
+  keepBehind: 2
+  platformMaterial: {fileID: 2100000, guid: 2dc3109067bd420bb35ef24d240e8932, type: 2}
+  hurdleMaterial: {fileID: 2100000, guid: 259f21f8eda7ada409eadfd955fd97a5, type: 2}
+  courseWaterPrefab: {fileID: 6153955331054243158, guid: e32d57d2e5fc7db46ab94045c6880639,
+    type: 3}
+  waterFallbackMaterial: {fileID: 2100000, guid: 08c8f56587e1fc54280733d661d9c335,
+    type: 2}
+  decorPalette:
+    monolith: {fileID: 2100000, guid: 8503be1d86aafd84daac510d21c50a18, type: 2}
+    ruinStone: {fileID: 2100000, guid: b5917aebd7acf074e9018dd265b089eb, type: 2}
+    glowMint: {fileID: 2100000, guid: a17339ab69ec9d849abe0c0e08f7b1ca, type: 2}
+    glowBlue: {fileID: 2100000, guid: 3c12b1d6d8ea84a4d9ab8d267b87c4a6, type: 2}
+    glowCoral: {fileID: 2100000, guid: 1127c0724b9006f4cbc0c9dba6d0ef84, type: 2}
+    lightShaft: {fileID: 2100000, guid: 80fb0c469c4923d40a2331c0518c5b7c, type: 2}
+    portalVeil: {fileID: 2100000, guid: 949bc965f94f59b41810c6face8640f8, type: 2}
+  player: {fileID: 0}
